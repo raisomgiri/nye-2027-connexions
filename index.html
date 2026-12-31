@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NYE 2027 Connexions — 4-Segment Apartment Party Quiz</title>
+  <title>NYE 2027 Connexions — Live Host-Paced Party Quiz</title>
 
   <!-- Google Fonts: Inter & Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +52,7 @@
 
     /* Glassmorphism card */
     .glass-card {
-      background: rgba(15, 23, 42, 0.76);
+      background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -62,7 +62,7 @@
     /* Clue card styling */
     .clue-card {
       background: linear-gradient(155deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.28);
       box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.5);
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
@@ -89,15 +89,15 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-pop {
-      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
-      50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.65); }
+      50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.7); }
     }
     .btn-gold-glow {
-      animation: pulseGlow 2.6s infinite;
+      animation: pulseGlow 2.4s infinite;
     }
 
     /* Confetti canvas */
@@ -110,7 +110,7 @@
       z-index: 60;
     }
 
-    /* QR Code white container */
+    /* QR Code container */
     #qr-container img, #qr-container canvas {
       margin: 0 auto;
       border-radius: 12px;
@@ -130,11 +130,29 @@
       font-size: 0.9rem;
       color: #fde68a;
     }
+    .letter-box-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.1rem;
+      height: 2.6rem;
+      border-bottom: 3px solid rgba(251, 191, 36, 0.75);
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 8px 8px 2px 2px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #fde68a;
+    }
     @media (min-width: 640px) {
       .letter-box {
         width: 1.85rem;
         height: 2.3rem;
         font-size: 1rem;
+      }
+      .letter-box-lg {
+        width: 2.4rem;
+        height: 3rem;
+        font-size: 1.35rem;
       }
     }
   </style>
@@ -147,26 +165,47 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Host Reset PIN Modal (No browser prompt/alert) -->
+  <!-- Firebase Offline Warning Banner -->
+  <div id="offline-banner" class="hidden border-b border-amber-400/30 bg-amber-500/15 px-4 py-2 text-center text-xs sm:text-sm font-semibold text-amber-200">
+    ⚠️ Firebase Cloud Sync unavailable — running in Local Demo Mode. Host controls still work for previewing!
+  </div>
+
+  <!-- Host PIN Modal (No browser prompt/alert) -->
   <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-sm rounded-2xl p-6 animate-pop">
-      <h3 class="text-lg font-bold text-white mb-1">Reset Live Leaderboard</h3>
-      <p class="text-sm text-slate-400 mb-4">Enter the Host PIN (<span class="text-amber-400 font-semibold">2027</span>) to clear all scores.</p>
+      <h3 id="pin-modal-title" class="text-lg font-bold text-white mb-1">Host Control Access</h3>
+      <p id="pin-modal-desc" class="text-sm text-slate-400 mb-4">Enter the Host PIN (<span class="text-amber-400 font-semibold">2027</span>) to open the Host Control Screen.</p>
       <input
         id="pin-input"
         type="password"
         inputmode="numeric"
         maxlength="6"
-        placeholder="Enter Host PIN"
+        placeholder="Enter PIN (2027)"
         class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-4 py-3 text-center text-lg tracking-widest text-white focus:border-amber-400 focus:outline-none mb-4"
       />
       <p id="pin-error" class="text-xs text-rose-400 mb-3 hidden">Incorrect PIN. Try 2027.</p>
       <div class="flex gap-3">
-        <button id="pin-cancel-btn" class="flex-1 rounded-xl bg-slate-800 hover:bg-slate-700 py-2.5 text-sm font-semibold text-slate-200 transition">
+        <button id="pin-cancel-btn" type="button" class="flex-1 rounded-xl bg-slate-800 hover:bg-slate-700 py-2.5 text-sm font-semibold text-slate-200 transition">
           Cancel
         </button>
-        <button id="pin-confirm-btn" class="flex-1 rounded-xl bg-rose-600 hover:bg-rose-500 py-2.5 text-sm font-semibold text-white transition">
-          Reset Scores
+        <button id="pin-confirm-btn" type="button" class="flex-1 rounded-xl bg-amber-400 hover:bg-amber-300 py-2.5 text-sm font-extrabold text-slate-950 transition">
+          Unlock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 animate-pop">
+      <h3 class="text-lg font-bold text-white mb-1">Start a Brand New Game?</h3>
+      <p class="text-sm text-slate-400 mb-5">This will clear all players and scores from the live leaderboard and return everyone to the Lobby.</p>
+      <div class="flex gap-3">
+        <button id="reset-cancel-btn" type="button" class="flex-1 rounded-xl bg-slate-800 hover:bg-slate-700 py-2.5 text-sm font-semibold text-slate-200 transition">
+          Cancel
+        </button>
+        <button id="reset-confirm-btn" type="button" class="flex-1 rounded-xl bg-rose-600 hover:bg-rose-500 py-2.5 text-sm font-bold text-white transition">
+          Reset All
         </button>
       </div>
     </div>
@@ -174,9 +213,9 @@
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 border-b border-white/10 bg-midnight/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
       <!-- Brand -->
-      <button id="nav-home-btn" class="flex items-center gap-2.5 text-left group">
+      <button id="nav-home-btn" type="button" class="flex items-center gap-2.5 text-left group">
         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-xl font-black text-slate-950 shadow-lg shadow-amber-500/20">
           ✨
         </div>
@@ -184,7 +223,7 @@
           <div class="font-display text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-amber-300 transition">
             NYE 2027 <span class="text-amber-400">Connexions</span>
           </div>
-          <div class="text-[11px] font-medium text-slate-400">4-Segment Chennai Party Challenge</div>
+          <div class="text-[11px] font-medium text-slate-400">Chennai Apartment Party Quiz</div>
         </div>
       </button>
 
@@ -192,6 +231,7 @@
       <div class="flex items-center gap-2">
         <button
           id="sound-toggle-btn"
+          type="button"
           title="Toggle Sound Effects"
           class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-800/80 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-slate-700 transition"
         >
@@ -200,21 +240,22 @@
         </button>
 
         <button
-          id="host-screen-btn"
-          class="flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/15 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-300 hover:bg-amber-500/25 transition"
+          id="host-control-btn"
+          type="button"
+          class="flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-300 hover:bg-amber-500/25 transition"
         >
           <span>📺</span>
-          <span id="host-btn-label">Host &amp; QR</span>
+          <span id="host-btn-label">Host Control</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Area -->
-  <main class="mx-auto max-w-5xl px-4 py-6 sm:py-9">
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
 
     <!-- =========================================================
-         VIEW 1: LANDING / JOIN SCREEN
+         VIEW 1: PLAYER LANDING / JOIN SCREEN
     ========================================================== -->
     <section id="view-landing" class="animate-pop">
       <div class="mx-auto max-w-xl">
@@ -225,11 +266,11 @@
           <h1 class="font-display mt-4 text-3xl sm:text-5xl font-black tracking-tight text-white">
             4 Rounds. 24 Clues.<br />
             <span class="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
-              Can You Beat the Boss?
+              Live Party Connexions!
             </span>
           </h1>
           <p class="mt-3 text-sm sm:text-base text-slate-300">
-            Start with an easy warm-up, then level up into <strong class="text-white">Type-to-Solve Tanglish &amp; GenZ Connexions</strong>!
+            Join from your phone and watch the big screen! Connect the Chennai, Tamil cinema &amp; GenZ picture clues faster than your neighbors.
           </p>
         </div>
 
@@ -286,7 +327,7 @@
               type="submit"
               class="btn-gold-glow mt-2 w-full rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 py-4 text-base sm:text-lg font-extrabold text-slate-950 shadow-xl hover:brightness-110 active:scale-[0.99] transition"
             >
-              🚀 Start Segment 1: Warm-Up
+              🎉 Join Party Game
             </button>
           </form>
 
@@ -315,20 +356,54 @@
           </div>
         </div>
 
-        <!-- Storage Status Pill -->
+        <!-- Sync Status Pill -->
         <div class="mt-4 text-center">
           <span id="sync-status-pill" class="inline-flex items-center gap-1.5 rounded-full bg-slate-800/80 px-3 py-1 text-[11px] font-medium text-slate-400">
             <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-            Connecting to live leaderboard...
+            Connecting to live party server...
           </span>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         VIEW 2: QUIZ GAMEPLAY SCREEN
+         VIEW 2: PLAYER WAITING LOBBY (phase === 'lobby')
     ========================================================== -->
-    <section id="view-quiz" class="hidden animate-pop">
+    <section id="view-player-lobby" class="hidden animate-pop">
+      <div class="mx-auto max-w-xl">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+          <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-3xl shadow-lg mb-4 animate-bounce">
+            🎉
+          </div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold text-emerald-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            You're In!
+          </div>
+          <h2 class="font-display mt-3 text-2xl sm:text-3xl font-black text-white">
+            Welcome, <span id="lobby-player-name" class="text-amber-400">Player</span>!
+          </h2>
+          <p id="lobby-player-meta" class="mt-1 text-xs sm:text-sm text-slate-400">Flat: Guest • Adult</p>
+
+          <div class="mt-6 rounded-2xl border border-amber-400/25 bg-slate-900/75 p-5">
+            <div class="text-sm sm:text-base font-bold text-amber-300 animate-pulse">
+              ⏳ Waiting for Host to start Question 1...
+            </div>
+            <p class="mt-1.5 text-xs text-slate-400">
+              Keep your phone open! Each question will appear automatically when the Host starts it.
+            </p>
+            <div class="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 px-4 py-2 text-xs font-bold text-slate-200">
+              <span>👥</span>
+              <span id="lobby-joined-count">1 neighbor joined</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: PLAYER LIVE QUESTION (phase === 'question')
+    ========================================================== -->
+    <section id="view-player-question" class="hidden animate-pop">
       <div class="mx-auto max-w-2xl">
         <!-- Segment & HUD Bar -->
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -355,17 +430,12 @@
           </div>
         </div>
 
-        <!-- Overall Progress Bar -->
-        <div class="mb-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-          <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 4%"></div>
-        </div>
-
-        <!-- Countdown Timer Bar -->
+        <!-- Synced Countdown Timer Bar -->
         <div class="mb-4 flex items-center gap-3">
           <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-800/90">
-            <div id="timer-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-100" style="width: 100%"></div>
+            <div id="player-timer-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-100" style="width: 100%"></div>
           </div>
-          <div id="timer-text" class="w-11 text-right text-sm font-extrabold tabular-nums text-emerald-400">
+          <div id="player-timer-text" class="w-11 text-right text-sm font-extrabold tabular-nums text-emerald-400">
             25s
           </div>
         </div>
@@ -403,23 +473,17 @@
           </div>
 
           <!-- Visual Clue Cards Container -->
-          <div id="clues-container" class="my-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <!-- Dynamically populated clue cards + "+" signs -->
-          </div>
+          <div id="player-clues-container" class="my-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3"></div>
 
           <!-- TYPE-TO-SOLVE AREA (Segments 2, 3, 4) -->
           <div id="type-solve-area" class="hidden mt-5 space-y-4">
-            <!-- Hangman-style Word-Length Blanks -->
             <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5 text-center">
               <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
                 Answer Length
               </div>
-              <div id="word-blanks-container" class="flex flex-wrap items-center justify-center gap-y-2 gap-x-4">
-                <!-- Dynamically populated letter tiles -->
-              </div>
+              <div id="player-word-blanks" class="flex flex-wrap items-center justify-center gap-y-2 gap-x-4"></div>
             </div>
 
-            <!-- Input Form -->
             <form id="type-answer-form" class="flex flex-col sm:flex-row gap-2.5">
               <input
                 id="type-answer-input"
@@ -441,225 +505,370 @@
           </div>
 
           <!-- 4 MULTIPLE CHOICE OPTIONS (Segment 1 or when Lifeline used) -->
-          <div id="options-container" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Dynamically populated answer buttons -->
-          </div>
+          <div id="player-options-container" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
-          <!-- Immediate Decode Feedback Banner -->
-          <div id="feedback-banner" class="mt-5 hidden rounded-2xl p-4 animate-pop">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div id="feedback-title" class="text-base font-extrabold"></div>
-                <div class="mt-1.5 inline-block rounded-xl bg-black/30 px-3 py-1.5 text-xs sm:text-sm font-semibold text-amber-200">
-                  🔎 Decode: <span id="feedback-decode" class="text-white"></span>
-                </div>
-              </div>
-              <div id="feedback-points" class="shrink-0 rounded-xl bg-black/30 px-3 py-1.5 text-sm font-black"></div>
-            </div>
-            <button
-              id="next-q-btn"
-              type="button"
-              class="mt-4 w-full rounded-xl bg-white py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300 transition"
-            >
-              Next Question →
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         VIEW 2B: SEGMENT COMPLETE INTERSTITIAL SCREEN
-    ========================================================== -->
-    <section id="view-segment-complete" class="hidden animate-pop">
-      <div class="mx-auto max-w-xl">
-        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
-          <div id="seg-complete-icon" class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-3xl shadow-lg mb-3">
-            🔥
-          </div>
-          <div id="seg-complete-badge" class="text-xs font-black uppercase tracking-widest text-amber-400">
-            Segment 1 Complete!
-          </div>
-          <h2 id="seg-complete-title" class="font-display mt-1 text-2xl sm:text-3xl font-black text-white">
-            Warm-Up Crushed!
-          </h2>
-
-          <!-- Segment Stats -->
-          <div class="mt-6 grid grid-cols-3 gap-3">
-            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3.5">
-              <div class="text-[11px] font-semibold text-slate-400">Segment Acc.</div>
-              <div id="seg-stat-acc" class="mt-1 text-xl sm:text-2xl font-black text-emerald-400">100%</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3.5">
-              <div class="text-[11px] font-semibold text-slate-400">Total Score</div>
-              <div id="seg-stat-score" class="mt-1 text-xl sm:text-2xl font-black text-amber-400">0</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3.5">
-              <div class="text-[11px] font-semibold text-slate-400">Best Streak</div>
-              <div id="seg-stat-streak" class="mt-1 text-xl sm:text-2xl font-black text-orange-400">🔥 0</div>
-            </div>
-          </div>
-
-          <!-- Next Difficulty Preview -->
-          <div id="next-seg-preview" class="mt-6 rounded-2xl border border-white/15 bg-slate-900/75 p-4 text-left">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Up Next</div>
-            <div id="next-seg-name" class="mt-0.5 text-lg font-black text-cyan-300">
-              Segment 2: Clever Connections (Medium)
-            </div>
-            <p id="next-seg-desc" class="mt-1 text-xs sm:text-sm text-slate-300">
-              Type-to-Solve mode unlocks! 150 base pts • 35s timer • Wordplay Hint &amp; 4-Choice lifelines available.
+          <!-- Locked State (Shown after submitting while waiting for Host Reveal) -->
+          <div id="player-locked-banner" class="mt-5 hidden rounded-2xl border border-amber-400/35 bg-amber-500/15 p-5 text-center animate-pop">
+            <div class="text-lg font-extrabold text-amber-300">✅ Answer Locked!</div>
+            <p class="mt-1 text-xs sm:text-sm text-slate-200">
+              Watch the Big Screen for the Reveal &amp; Live Leaderboard 👀
             </p>
           </div>
-
-          <button
-            id="start-next-seg-btn"
-            type="button"
-            class="btn-gold-glow mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 py-4 text-base font-extrabold text-slate-950 hover:brightness-110 transition"
-          >
-            Start Next Segment →
-          </button>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         VIEW 3: FINAL RESULTS & LIVE LEADERBOARD SCREEN
+         VIEW 4: PLAYER REVEAL & LIVE STANDINGS (phase === 'reveal')
     ========================================================== -->
-    <section id="view-results" class="hidden animate-pop">
+    <section id="view-player-reveal" class="hidden animate-pop">
+      <div class="mx-auto max-w-2xl space-y-5">
+        <!-- Result Card -->
+        <div id="player-reveal-result-card" class="glass-card rounded-3xl p-6 text-center">
+          <div id="player-reveal-status" class="text-xl sm:text-2xl font-black"></div>
+          <div id="player-reveal-points" class="mt-1 inline-block rounded-xl bg-black/30 px-4 py-1 text-sm font-black"></div>
+
+          <div class="mt-4 rounded-2xl bg-slate-900/75 border border-white/10 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Correct Answer</div>
+            <div id="player-reveal-answer" class="font-display mt-0.5 text-xl sm:text-2xl font-black text-white"></div>
+            <div class="mt-2 inline-block rounded-xl bg-black/35 px-3 py-1.5 text-xs sm:text-sm font-semibold text-amber-200">
+              🔎 Decode: <span id="player-reveal-decode" class="text-white"></span>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3">
+              <div class="text-[11px] font-semibold text-slate-400">Your Rank</div>
+              <div id="player-reveal-rank" class="text-xl sm:text-2xl font-black text-sky-400">#1</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3">
+              <div class="text-[11px] font-semibold text-slate-400">Total Score</div>
+              <div id="player-reveal-total-score" class="text-xl sm:text-2xl font-black text-amber-400">0</div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-xl bg-white/5 border border-white/10 py-2.5 px-4 text-xs sm:text-sm font-bold text-amber-200 animate-pulse">
+            ⏳ Waiting for Host to move to the next question...
+          </div>
+        </div>
+
+        <!-- Live Top 5 Standings on Player Phone -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>🏆</span> Live Top 5 Standings
+            </h3>
+            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+              ● Live
+            </span>
+          </div>
+          <div id="player-reveal-top5" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 5: PLAYER FINAL RESULTS (phase === 'finished')
+    ========================================================== -->
+    <section id="view-player-finished" class="hidden animate-pop">
       <div class="mx-auto max-w-3xl space-y-6">
         <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
           <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-3xl shadow-lg shadow-amber-500/25 mb-3">
             🏆
           </div>
           <h2 class="font-display text-2xl sm:text-3xl font-black text-white">
-            Happy New Year, <span id="res-player-name" class="text-amber-400">Player</span>!
+            Happy New Year 2027, <span id="fin-player-name" class="text-amber-400">Player</span>!
           </h2>
-          <p class="mt-1 text-sm text-slate-400">You conquered all 4 segments! Your score is live on the apartment leaderboard.</p>
+          <p class="mt-1 text-sm text-slate-400">What a game! Here are the final apartment standings.</p>
 
-          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="mt-6 grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4">
+              <div class="text-xs font-semibold text-slate-400">Final Rank</div>
+              <div id="fin-rank" class="mt-1 text-2xl sm:text-3xl font-black text-sky-400">#1</div>
+            </div>
             <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4">
               <div class="text-xs font-semibold text-slate-400">Final Score</div>
-              <div id="res-score" class="mt-1 text-2xl sm:text-3xl font-black text-amber-400">0</div>
+              <div id="fin-score" class="mt-1 text-2xl sm:text-3xl font-black text-amber-400">0</div>
             </div>
             <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4">
               <div class="text-xs font-semibold text-slate-400">Accuracy</div>
-              <div id="res-accuracy" class="mt-1 text-2xl sm:text-3xl font-black text-emerald-400">0%</div>
+              <div id="fin-accuracy" class="mt-1 text-2xl sm:text-3xl font-black text-emerald-400">0%</div>
             </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4">
-              <div class="text-xs font-semibold text-slate-400">Current Rank</div>
-              <div id="res-rank" class="mt-1 text-2xl sm:text-3xl font-black text-sky-400">#1</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-4">
-              <div class="text-xs font-semibold text-slate-400">Total Time</div>
-              <div id="res-time" class="mt-1 text-2xl sm:text-3xl font-black text-purple-400">0s</div>
-            </div>
-          </div>
-
-          <div class="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              id="play-again-btn"
-              class="rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-6 py-3 text-sm font-extrabold text-slate-950 hover:brightness-110 transition"
-            >
-              🔄 Play Again
-            </button>
-            <button
-              id="results-host-btn"
-              class="rounded-2xl border border-white/15 bg-slate-800 px-6 py-3 text-sm font-bold text-white hover:bg-slate-700 transition"
-            >
-              📺 View Big Screen Podium
-            </button>
           </div>
         </div>
 
-        <!-- Live Shared Leaderboard -->
         <div class="glass-card rounded-3xl p-5 sm:p-7">
           <div class="mb-4 flex items-center justify-between">
             <h3 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-              <span>🏆</span> Live Apartment Leaderboard
+              <span>🏆</span> Final Apartment Leaderboard
             </h3>
-            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300">
-              ● Live
+            <span class="rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-bold text-amber-300">
+              Final Results
             </span>
           </div>
-          <div id="results-leaderboard-list" class="space-y-2.5"></div>
+          <div id="player-final-leaderboard" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         VIEW 4: HOST & QR SCREEN (FOR TV / PROJECTOR)
+         VIEW 6: HOST CONTROL SCREEN (TV / PROJECTOR)
     ========================================================== -->
     <section id="view-host" class="hidden animate-pop">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Column: QR Code & Host Controls -->
-        <div class="lg:col-span-5 space-y-5">
+      <!-- Top Host Status Strip -->
+      <div class="glass-card mb-5 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="host-phase-badge" class="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-amber-300">
+            📺 HOST LOBBY
+          </span>
+          <span id="host-phase-subtitle" class="text-xs sm:text-sm font-bold text-slate-300">
+            Project this screen on TV • Guests scan QR to join
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="host-top-reset-btn"
+            type="button"
+            class="rounded-xl border border-rose-500/35 bg-rose-500/15 hover:bg-rose-500/25 px-3.5 py-2 text-xs sm:text-sm font-bold text-rose-300 transition"
+          >
+            🔄 Reset Game
+          </button>
+          <button
+            id="host-exit-btn"
+            type="button"
+            class="rounded-xl border border-white/15 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-200 transition"
+          >
+            Exit Host View
+          </button>
+        </div>
+      </div>
+
+      <!-- HOST PHASE 1: LOBBY (QR + JOINED PLAYERS + HUGE START BUTTON) -->
+      <div id="host-panel-lobby" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Big Scannable QR Code -->
+        <div class="lg:col-span-5">
           <div class="glass-card rounded-3xl p-6 text-center">
             <span class="inline-block rounded-full bg-amber-400/15 border border-amber-400/30 px-3 py-1 text-xs font-bold text-amber-300 mb-3">
               📱 Scan to Join on Your Phone
             </span>
             <h2 class="font-display text-2xl font-black text-white">NYE 2027 Connexions</h2>
             <p class="mt-1 text-xs sm:text-sm text-slate-400">
-              4 Progressive Segments • 24 Puzzles • Scan to Play!
+              4 Progressive Segments • 24 Chennai &amp; GenZ Puzzles
             </p>
 
-            <!-- QR Code Container -->
             <div class="my-5 flex justify-center">
               <div class="rounded-2xl bg-white p-4 shadow-2xl">
-                <div id="qr-container" class="flex items-center justify-center min-h-[200px] min-w-[200px]"></div>
+                <div id="qr-container" class="flex items-center justify-center min-h-[210px] min-w-[210px]"></div>
               </div>
             </div>
 
-            <!-- Join URL Display -->
             <div class="rounded-xl bg-slate-900/90 border border-white/10 px-3 py-2 text-xs text-slate-300 break-all mb-4" id="host-join-url">
               Loading link...
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex gap-2.5">
               <button
                 id="copy-link-btn"
+                type="button"
                 class="flex-1 rounded-xl bg-amber-400 hover:bg-amber-300 py-3 text-sm font-extrabold text-slate-950 transition"
               >
                 📋 Copy Join Link
               </button>
               <button
-                id="reset-lb-btn"
-                class="rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-3 text-sm font-bold text-rose-300 transition"
+                id="lobby-reset-btn"
+                type="button"
+                class="rounded-xl border border-rose-500/35 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-3 text-sm font-bold text-rose-300 transition"
               >
                 🗑️ Reset
               </button>
             </div>
           </div>
-
-          <button
-            id="host-back-play-btn"
-            class="w-full rounded-2xl border border-white/15 bg-slate-800/80 hover:bg-slate-700 py-3.5 text-sm font-bold text-white transition"
-          >
-            ← Back to Player Join Screen
-          </button>
         </div>
 
-        <!-- Right Column: Live Podium & Full Leaderboard -->
-        <div class="lg:col-span-7">
-          <div class="glass-card rounded-3xl p-5 sm:p-7 h-full">
-            <div class="mb-5 flex items-center justify-between">
+        <!-- Right: Live Joined Players + Huge Start Button -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="glass-card rounded-3xl p-5 sm:p-7 flex-1 flex flex-col">
+            <div class="mb-4 flex items-center justify-between">
               <div>
                 <h2 class="font-display text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-                  🏆 Live Leaderboard
+                  👥 Players Ready in Lobby
                 </h2>
-                <p class="text-xs text-slate-400" id="host-player-count">0 players finished</p>
+                <p class="text-xs sm:text-sm text-slate-400" id="host-lobby-count">0 players joined</p>
               </div>
               <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300">
-                ● Real-Time
+                ● Live Sync
               </span>
             </div>
 
-            <!-- Top 3 Podium -->
-            <div id="host-podium" class="mb-6 grid grid-cols-3 items-end gap-2 sm:gap-3 pt-2"></div>
+            <div id="host-lobby-players" class="flex flex-wrap gap-2.5 content-start flex-1 min-h-[220px] max-h-[340px] overflow-y-auto rounded-2xl border border-white/10 bg-slate-900/50 p-4">
+              <div class="w-full text-center text-sm text-slate-400 py-14">
+                Waiting for neighbors to scan the QR code and join... 📱
+              </div>
+            </div>
 
-            <!-- Full Ranked List -->
-            <div id="host-leaderboard-list" class="space-y-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
+            <button
+              id="host-start-game-btn"
+              type="button"
+              class="btn-gold-glow mt-5 w-full rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 py-4 sm:py-5 text-lg sm:text-xl font-black text-slate-950 shadow-xl hover:brightness-110 active:scale-[0.99] transition"
+            >
+              🚀 Start Game (Question 1)
+            </button>
           </div>
+        </div>
+      </div>
+
+      <!-- HOST PHASE 2: LIVE QUESTION ON BIG SCREEN -->
+      <div id="host-panel-question" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-6 sm:p-8">
+          <!-- Question Meta Header -->
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="host-q-seg-badge" class="rounded-xl border px-3.5 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wide">
+                Segment 1: Warm-Up
+              </span>
+              <span id="host-q-counter" class="rounded-xl bg-slate-800 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white">
+                Q 1 / 24
+              </span>
+              <span id="host-q-category" class="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-300">
+                Tamil Cinema
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div id="host-answered-pill" class="rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-4 py-1.5 text-xs sm:text-sm font-extrabold text-cyan-300">
+                ✅ 0 / 0 Players Answered
+              </div>
+              <div id="host-timer-text" class="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-emerald-300">
+                25s
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Screen Timer Bar -->
+          <div class="mb-6 h-3.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="host-timer-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-100" style="width: 100%"></div>
+          </div>
+
+          <!-- LARGE Authentic SVG Clue Cards -->
+          <div id="host-clues-container" class="my-6 flex flex-wrap items-center justify-center gap-3 sm:gap-5"></div>
+
+          <!-- Segment 1 Options OR Segments 2-4 Word Blanks on Big Screen -->
+          <div id="host-q-blanks-wrap" class="hidden mt-6 rounded-2xl bg-slate-900/75 border border-white/10 p-5 text-center">
+            <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+              Type-to-Solve on Your Phone • Answer Length
+            </div>
+            <div id="host-word-blanks" class="flex flex-wrap items-center justify-center gap-y-2.5 gap-x-6"></div>
+          </div>
+
+          <div id="host-q-options-grid" class="hidden mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-3xl mx-auto"></div>
+        </div>
+
+        <!-- PROMINENT HOST CONTROL BAR RIGHT BELOW QUESTION -->
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-amber-400/25">
+          <button
+            id="host-prev-btn"
+            type="button"
+            class="rounded-xl border border-white/15 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-5 py-3.5 text-sm sm:text-base font-bold text-white transition"
+          >
+            ⏮️ Prev
+          </button>
+
+          <button
+            id="host-reveal-btn"
+            type="button"
+            class="btn-gold-glow flex-1 min-w-[220px] rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 px-6 py-3.5 text-base sm:text-lg font-black text-slate-950 hover:brightness-110 active:scale-[0.99] transition"
+          >
+            👀 Reveal Answer &amp; Live Leaderboard
+          </button>
+
+          <button
+            id="host-skip-next-btn"
+            type="button"
+            class="rounded-xl border border-white/15 bg-slate-800 hover:bg-slate-700 px-5 py-3.5 text-sm sm:text-base font-bold text-white transition"
+          >
+            ⏭️ Skip to Next Q
+          </button>
+        </div>
+      </div>
+
+      <!-- HOST PHASE 3: REVEAL & LIVE LEADERBOARD AFTER EVERY QUESTION -->
+      <div id="host-panel-reveal" class="hidden space-y-5">
+        <!-- Correct Answer & Decode Banner -->
+        <div class="glass-card rounded-3xl p-6 text-center border border-emerald-400/40 bg-emerald-950/35">
+          <div id="host-reveal-q-label" class="text-xs font-black uppercase tracking-widest text-emerald-400">
+            Question 1 — Correct Answer
+          </div>
+          <div id="host-reveal-answer-text" class="font-display mt-1 text-3xl sm:text-5xl font-black text-white"></div>
+          <div class="mt-3 inline-block rounded-xl bg-black/35 px-4 py-2 text-sm sm:text-base font-semibold text-amber-200">
+            🔎 Decode: <span id="host-reveal-decode-text" class="text-white"></span>
+          </div>
+        </div>
+
+        <!-- Segment Complete Callout (Shown after Q6, Q12, Q18) -->
+        <div id="host-segment-callout" class="hidden glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-purple-500/20 text-center animate-pop">
+          <div id="host-segment-callout-text" class="text-base sm:text-xl font-black text-amber-300">
+            🎉 Segment 1 Complete! Up Next: Segment 2
+          </div>
+        </div>
+
+        <!-- HUGE PROMINENT HOST NEXT BUTTON -->
+        <button
+          id="host-move-next-btn"
+          type="button"
+          class="btn-gold-glow w-full rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 py-4 sm:py-5 text-lg sm:text-xl font-black text-slate-950 shadow-xl hover:brightness-110 active:scale-[0.99] transition"
+        >
+          ⏭️ Move to Question 2 →
+        </button>
+
+        <!-- LIVE TOP 3 PODIUM + FULL LIVE LEADERBOARD -->
+        <div class="glass-card rounded-3xl p-5 sm:p-7">
+          <div class="mb-5 flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+                🏆 Live Apartment Leaderboard
+              </h2>
+              <p class="text-xs text-slate-400" id="host-reveal-player-count">0 players ranked</p>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300">
+              ● Updated Live
+            </span>
+          </div>
+
+          <!-- Top 3 Podium -->
+          <div id="host-reveal-podium" class="mb-6 grid grid-cols-3 items-end gap-2 sm:gap-4 pt-2 max-w-2xl mx-auto"></div>
+
+          <!-- Full Ranked List -->
+          <div id="host-reveal-leaderboard" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- HOST PHASE 4: FINAL PODIUM & WINNERS -->
+      <div id="host-panel-finished" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center border border-amber-400/45 bg-amber-950/25">
+          <div class="text-5xl mb-2">🏆🎉</div>
+          <h2 class="font-display text-3xl sm:text-5xl font-black text-white">
+            Happy New Year 2027!
+          </h2>
+          <p class="mt-2 text-sm sm:text-base text-amber-200">
+            Final Apartment Champions — Congratulations to all our winners!
+          </p>
+
+          <!-- Final Top 3 Podium -->
+          <div id="host-final-podium" class="mt-8 mb-4 grid grid-cols-3 items-end gap-2 sm:gap-4 max-w-2xl mx-auto"></div>
+
+          <button
+            id="host-final-reset-btn"
+            type="button"
+            class="mt-6 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-8 py-4 text-base font-black text-slate-950 hover:brightness-110 transition"
+          >
+            🔄 Start New Game (Reset All)
+          </button>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-7">
+          <h3 class="font-display text-xl font-black text-white mb-4">🏅 Full Final Rankings</h3>
+          <div id="host-final-leaderboard" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -667,18 +876,17 @@
   </main>
 
   <!-- =========================================================
-       MAIN APPLICATION SCRIPT (ES MODULE WITH FIREBASE)
+       MAIN APPLICATION SCRIPT (ES MODULE WITH FIREBASE v11.6.1)
   ========================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. CONFIGURATION & FIREBASE SETUP
+    // 1. CONFIGURATION & HARDCODED FIREBASE CONFIG
     // =========================================================================
     const HOST_PIN = "2027";
-    const LOCAL_STORAGE_KEY = "nye_2027_connexions_lb";
 
     const GITHUB_FIREBASE_CONFIG = {
       apiKey: "AIzaSyD4w3_O5KrBYMgpHNCK6DnItxP43YMaeKo",
@@ -690,7 +898,7 @@
     };
 
     // =========================================================================
-    // 2A. 4-SEGMENT PROGRESSION CONFIG
+    // 2. 4-SEGMENT PROGRESSION CONFIG
     // =========================================================================
     const SEGMENTS = {
       1: {
@@ -699,11 +907,7 @@
         mode: "mcq",
         timerSec: 25,
         basePoints: 100,
-        icon: "🔥",
-        completeTitle: "Warm-Up Crushed!",
-        badgeClass: "border-emerald-400/40 bg-emerald-500/15 text-emerald-300 seg-glow-1",
-        previewColor: "text-emerald-300",
-        desc: "4-choice warm-up round."
+        badgeClass: "border-emerald-400/40 bg-emerald-500/15 text-emerald-300 seg-glow-1"
       },
       2: {
         name: "Segment 2: Clever Connections",
@@ -711,11 +915,7 @@
         mode: "type",
         timerSec: 35,
         basePoints: 150,
-        icon: "⚡",
-        completeTitle: "Clever Connections Cleared!",
-        badgeClass: "border-cyan-400/40 bg-cyan-500/15 text-cyan-300 seg-glow-2",
-        previewColor: "text-cyan-300",
-        desc: "Type-to-Solve mode unlocks! 150 base pts • 35s timer • Wordplay Hint & 4-Choice lifelines available."
+        badgeClass: "border-cyan-400/40 bg-cyan-500/15 text-cyan-300 seg-glow-2"
       },
       3: {
         name: "Segment 3: Cryptic Connexions",
@@ -723,11 +923,7 @@
         mode: "type",
         timerSec: 40,
         basePoints: 200,
-        icon: "🧠",
-        completeTitle: "Cryptic Round Mastered!",
-        badgeClass: "border-purple-400/40 bg-purple-500/15 text-purple-300 seg-glow-3",
-        previewColor: "text-purple-300",
-        desc: "Tanglish & English phonetic wordplay! 200 base pts • 40s timer • Sound the pictures out loud."
+        badgeClass: "border-purple-400/40 bg-purple-500/15 text-purple-300 seg-glow-3"
       },
       4: {
         name: "Segment 4: The Boss Round",
@@ -735,31 +931,23 @@
         mode: "type",
         timerSec: 45,
         basePoints: 300,
-        icon: "👑",
-        completeTitle: "Boss Round Conquered!",
-        badgeClass: "border-amber-400/50 bg-amber-500/20 text-amber-300 seg-glow-4",
-        previewColor: "text-amber-300",
-        desc: "Multi-layered Chennai & GenZ puzzles! 300 base pts • 45s timer • Big points on the line."
+        badgeClass: "border-amber-400/50 bg-amber-500/20 text-amber-300 seg-glow-4"
       }
     };
 
     // =========================================================================
-    // 2B. AUTHENTIC CHENNAI / TAMIL / GENZ INLINE SVG ART LIBRARY (120x120)
+    // 3. AUTHENTIC CHENNAI / TAMIL / GENZ INLINE SVG ART LIBRARY (120x120)
     // =========================================================================
     const SVG_ART = {
       medu_vada: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Green Banana Leaf -->
           <path d="M12 88 Q25 46 65 40 Q100 35 110 72 Q96 106 52 106 Q24 106 12 88 Z" fill="#15803d" stroke="#22c55e" stroke-width="2"/>
           <path d="M16 86 Q62 72 106 72" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
           <path d="M38 78 L46 54 M62 73 L70 46 M82 72 L92 52 M48 80 L58 100 M74 75 L84 96" stroke="#22c55e" stroke-width="1.5" opacity="0.45"/>
-          <!-- Crispy Golden-Brown Medu Vada -->
           <ellipse cx="60" cy="64" rx="33" ry="27" fill="#92400e"/>
           <ellipse cx="60" cy="60" rx="32" ry="26" fill="#d97706" stroke="#b45309" stroke-width="2.5"/>
           <ellipse cx="60" cy="57" rx="26" ry="20" fill="#f59e0b" opacity="0.55"/>
-          <!-- Center Hole -->
           <ellipse cx="60" cy="60" rx="9" ry="7" fill="#166534" stroke="#78350f" stroke-width="2.5"/>
-          <!-- Black Peppercorn Dots & Curry Leaf Flecks -->
           <circle cx="43" cy="52" r="2.2" fill="#1c1917"/>
           <circle cx="77" cy="50" r="2.1" fill="#1c1917"/>
           <circle cx="46" cy="71" r="2" fill="#1c1917"/>
@@ -767,30 +955,23 @@
           <ellipse cx="54" cy="43" rx="4" ry="1.8" transform="rotate(-20 54 43)" fill="#15803d"/>
           <ellipse cx="81" cy="61" rx="4" ry="1.8" transform="rotate(30 81 61)" fill="#166534"/>
           <ellipse cx="38" cy="63" rx="3.8" ry="1.6" transform="rotate(15 38 63)" fill="#15803d"/>
-          <!-- Crispy Highlights -->
           <path d="M40 47 Q50 40 62 41" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
         </svg>`,
 
       chennai_central: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Sky Glow -->
           <circle cx="60" cy="54" r="44" fill="#1e293b"/>
-          <!-- Main Red Brick Building -->
           <rect x="16" y="64" width="88" height="40" rx="3" fill="#b91c1c" stroke="#fef2f2" stroke-width="1.5"/>
-          <!-- White Archways -->
           <path d="M24 104 V82 A6 6 0 0 1 36 82 V104 Z" fill="#fef2f2"/>
           <path d="M44 104 V82 A6 6 0 0 1 56 82 V104 Z" fill="#fef2f2"/>
           <path d="M64 104 V82 A6 6 0 0 1 76 82 V104 Z" fill="#fef2f2"/>
           <path d="M84 104 V82 A6 6 0 0 1 96 82 V104 Z" fill="#fef2f2"/>
-          <!-- Central Clock Tower -->
           <rect x="46" y="28" width="28" height="42" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>
           <polygon points="44,28 60,12 76,28" fill="#f8fafc" stroke="#b91c1c" stroke-width="1.5"/>
           <line x1="60" y1="6" x2="60" y2="14" stroke="#fbbf24" stroke-width="2.5"/>
-          <!-- Clock Face -->
           <circle cx="60" cy="44" r="9" fill="#fffbeb" stroke="#7f1d1d" stroke-width="2"/>
           <line x1="60" y1="44" x2="60" y2="38" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
           <line x1="60" y1="44" x2="65" y2="46" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- Side Turrets -->
           <rect x="18" y="48" width="12" height="16" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
           <polygon points="16,48 24,38 32,48" fill="#f8fafc"/>
           <rect x="90" y="48" width="12" height="16" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
@@ -799,38 +980,23 @@
 
       coffee_filter: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Lid & Knob -->
           <circle cx="60" cy="20" r="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
           <rect x="34" y="24" width="52" height="7" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-          <!-- Upper Chamber -->
-          <rect x="37" y="31" width="46" height="34" fill="url(#steelGrad)" stroke="#64748b" stroke-width="1.8"/>
-          <!-- Lower Chamber -->
+          <rect x="37" y="31" width="46" height="34" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
           <rect x="35" y="65" width="50" height="38" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="1.8"/>
           <rect x="41" y="33" width="8" height="68" fill="#ffffff" opacity="0.35"/>
-          <!-- Coffee Drip Indicator -->
           <path d="M56 54 Q60 62 64 54" fill="none" stroke="#451a03" stroke-width="2"/>
           <circle cx="60" cy="76" r="3" fill="#451a03"/>
           <circle cx="60" cy="86" r="3.5" fill="#451a03"/>
-          <defs>
-            <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#94a3b8"/>
-              <stop offset="40%" stop-color="#f1f5f9"/>
-              <stop offset="100%" stop-color="#64748b"/>
-            </linearGradient>
-          </defs>
         </svg>`,
 
       davara_tumbler: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Steam -->
           <path d="M48 26 Q44 18 50 12 M62 24 Q58 16 64 10 M74 28 Q70 20 76 14" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
-          <!-- Frothy Coffee Top -->
           <ellipse cx="60" cy="40" rx="22" ry="7" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
           <ellipse cx="60" cy="40" rx="17" ry="4.5" fill="#78350f"/>
-          <!-- Brass Tumbler -->
           <path d="M38 40 L43 82 L77 82 L82 40 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
           <path d="M45 44 L48 79" stroke="#fef08a" stroke-width="4" opacity="0.55" stroke-linecap="round"/>
-          <!-- Brass Davara (Bowl) -->
           <path d="M26 76 Q26 104 60 104 Q94 104 94 76 Z" fill="#d97706" stroke="#92400e" stroke-width="2"/>
           <ellipse cx="60" cy="76" rx="34" ry="7" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
           <ellipse cx="60" cy="76" rx="24" ry="4" fill="#92400e" opacity="0.45"/>
@@ -839,13 +1005,10 @@
       spider: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <line x1="60" y1="6" x2="60" y2="38" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 3"/>
-          <!-- Legs -->
           <path d="M48 56 L22 40 L14 58 M46 64 L18 64 L12 82 M48 72 L24 88 L20 104" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M72 56 L98 40 L106 58 M74 64 L102 64 L108 82 M72 72 L96 88 L100 104" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Body -->
           <ellipse cx="60" cy="72" rx="16" ry="20" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
           <circle cx="60" cy="48" r="12" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
-          <!-- Red Hourglass & Eyes -->
           <polygon points="55,64 65,64 60,72 65,80 55,80 60,72" fill="#ef4444"/>
           <circle cx="55" cy="44" r="2.5" fill="#f8fafc"/>
           <circle cx="65" cy="44" r="2.5" fill="#f8fafc"/>
@@ -853,12 +1016,9 @@
 
       man_cape: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Flowing Red Cape -->
           <path d="M44 50 L20 104 L100 104 L76 50 Z" fill="#dc2626"/>
-          <!-- Torso -->
           <path d="M42 52 Q60 44 78 52 L74 96 L46 96 Z" fill="#2563eb" stroke="#1e40af" stroke-width="2"/>
           <polygon points="60,58 67,67 60,76 53,67" fill="#fbbf24"/>
-          <!-- Head -->
           <circle cx="60" cy="32" r="16" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
           <path d="M45 28 Q60 12 75 28 Q68 22 60 23 Q52 22 45 28 Z" fill="#1e293b"/>
           <circle cx="54" cy="32" r="2" fill="#0f172a"/>
@@ -894,27 +1054,20 @@
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <rect x="30" y="14" width="60" height="92" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
           <rect x="36" y="24" width="48" height="68" rx="4" fill="#0f172a"/>
-          <!-- Sent Message Bubble -->
           <rect x="44" y="34" width="36" height="22" rx="6" fill="#059669"/>
           <line x1="50" y1="42" x2="72" y2="42" stroke="#d1fae5" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- Seen Blue Double Ticks -->
           <path d="M62 50 L65 53 L71 47 M67 50 L70 53 L76 47" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Empty Reply Area -->
           <text x="60" y="76" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">Seen 2d ago</text>
           <circle cx="60" cy="99" r="3" fill="#475569"/>
         </svg>`,
 
       goat: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Horns -->
           <path d="M44 40 Q32 18 22 24" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
           <path d="M76 40 Q88 18 98 24" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
-          <!-- Ears -->
           <ellipse cx="30" cy="52" rx="12" ry="6" transform="rotate(-20 30 52)" fill="#e2e8f0"/>
           <ellipse cx="90" cy="52" rx="12" ry="6" transform="rotate(20 90 52)" fill="#e2e8f0"/>
-          <!-- Face -->
           <path d="M36 44 Q60 32 84 44 L76 84 Q60 96 44 84 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-          <!-- Beard -->
           <polygon points="52,88 68,88 60,108" fill="#cbd5e1"/>
           <circle cx="48" cy="58" r="4" fill="#0f172a"/>
           <circle cx="72" cy="58" r="4" fill="#0f172a"/>
@@ -923,20 +1076,17 @@
 
       crown_bat: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Cricket Bat -->
           <g transform="rotate(32 60 60)">
             <rect x="55" y="14" width="10" height="24" rx="3" fill="#1e293b"/>
             <rect x="48" y="36" width="24" height="66" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/>
             <line x1="60" y1="38" x2="60" y2="100" stroke="#d97706" stroke-width="1.5"/>
           </g>
-          <!-- Golden Crown -->
           <path d="M26 56 L34 30 L50 44 L60 24 L70 44 L86 30 L94 56 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
           <circle cx="60" cy="46" r="4" fill="#ef4444"/>
         </svg>`,
 
       eraser_rubber: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Classic Dual-Tone School Rubber Eraser -->
           <g transform="rotate(-24 60 60)">
             <rect x="20" y="38" width="52" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
             <rect x="66" y="38" width="34" height="44" rx="6" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
@@ -946,7 +1096,6 @@
 
       stumper_ball: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Classic Chennai Gully Cricket Red/Yellow Stumper Rubber Ball -->
           <circle cx="60" cy="60" r="40" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
           <path d="M26 38 Q56 60 26 82" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
           <path d="M94 38 Q64 60 94 82" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
@@ -955,13 +1104,10 @@
 
       kadai_flame: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Flames Underneath -->
           <path d="M36 96 Q44 74 52 92 Q60 68 68 92 Q76 74 84 96 Q60 108 36 96 Z" fill="#f97316"/>
           <path d="M46 96 Q60 78 74 96 Z" fill="#fde047"/>
-          <!-- Indian Kadai / Wok -->
           <path d="M20 56 Q20 88 60 88 Q100 88 100 56 Z" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
           <path d="M12 54 Q20 48 24 56 M108 54 Q100 48 96 56" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
-          <!-- Sizzle Steam -->
           <path d="M44 44 Q48 32 44 22 M60 40 Q65 26 60 16 M76 44 Q80 32 76 22" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
         </svg>`,
 
@@ -983,9 +1129,7 @@
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <rect x="30" y="16" width="60" height="88" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="3"/>
           <rect x="37" y="25" width="46" height="68" rx="4" fill="#0f172a"/>
-          <!-- Hypnotic Spiral -->
           <path d="M60 58 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a13 13 0 1 1 -13 -13 a18 18 0 1 1 18 18" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Melting Green Rot Drips -->
           <path d="M36 93 Q44 108 50 93 Q58 112 66 93 Q74 106 82 93" fill="#84cc16"/>
         </svg>`,
 
@@ -997,38 +1141,30 @@
           <line x1="68" y1="20" x2="68" y2="100" stroke="#94a3b8" stroke-width="6"/>
           <line x1="84" y1="20" x2="84" y2="100" stroke="#94a3b8" stroke-width="6"/>
           <line x1="20" y1="60" x2="100" y2="60" stroke="#475569" stroke-width="6"/>
-          <!-- Padlock -->
           <rect x="50" y="64" width="20" height="18" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
           <path d="M54 64 V57 A6 6 0 0 1 66 57 V64" fill="none" stroke="#e2e8f0" stroke-width="3"/>
         </svg>`,
 
       ear_shades: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Stylized Ear -->
           <path d="M48 26 C78 20 88 46 80 68 C74 84 62 98 48 94 C38 92 38 80 46 76 C54 72 60 64 58 54 C56 44 46 44 42 52" fill="#fed7aa" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Sound waves -->
           <path d="M24 46 Q18 60 24 74 M32 52 Q28 60 32 68" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
         </svg>`,
 
       coolie_shirt: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Classic Red Indian Railway Porter (Coolie) Shirt -->
           <path d="M36 26 L16 42 L26 62 L38 54 V98 H82 V54 L94 62 L104 42 L84 26 L68 34 H52 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
-          <!-- White Collar & Buttons -->
           <polygon points="48,26 60,40 72,26" fill="#fef2f2"/>
           <circle cx="60" cy="52" r="2.5" fill="#fef2f2"/>
           <circle cx="60" cy="66" r="2.5" fill="#fef2f2"/>
           <circle cx="60" cy="80" r="2.5" fill="#fef2f2"/>
-          <!-- Brass Arm Badge -->
           <rect x="82" y="42" width="16" height="12" rx="3" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
           <text x="90" y="51" text-anchor="middle" fill="#78350f" font-size="8" font-weight="900">786</text>
         </svg>`,
 
       luggage_trunk: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Handle -->
           <path d="M46 38 V28 A6 6 0 0 1 52 22 H68 A6 6 0 0 1 74 28 V38" fill="none" stroke="#94a3b8" stroke-width="5"/>
-          <!-- Classic Indian Steel Trunk -->
           <rect x="18" y="38" width="84" height="58" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5"/>
           <line x1="18" y1="54" x2="102" y2="54" stroke="#0369a1" stroke-width="3"/>
           <rect x="36" y="48" width="10" height="12" rx="2" fill="#fbbf24"/>
@@ -1049,9 +1185,7 @@
 
       commercial_jet: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Clouds -->
           <path d="M20 94 Q32 82 46 92 Q62 84 74 96 H20 Z" fill="#cbd5e1" opacity="0.6"/>
-          <!-- Plane Taking Off -->
           <g transform="rotate(-24 60 58)">
             <path d="M18 58 L94 52 C104 52 106 60 94 62 L18 66 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
             <polygon points="48,55 68,26 78,26 66,54" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
@@ -1069,30 +1203,23 @@
 
       indian_dog: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Floppy Ears -->
           <ellipse cx="28" cy="54" rx="12" ry="22" transform="rotate(14 28 54)" fill="#92400e"/>
           <ellipse cx="92" cy="54" rx="12" ry="22" transform="rotate(-14 92 54)" fill="#92400e"/>
-          <!-- Head -->
           <circle cx="60" cy="58" r="30" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
           <ellipse cx="60" cy="68" rx="16" ry="13" fill="#fef3c7"/>
           <circle cx="48" cy="50" r="4" fill="#0f172a"/>
           <circle cx="72" cy="50" r="4" fill="#0f172a"/>
           <ellipse cx="60" cy="63" rx="6" ry="4.5" fill="#1c1917"/>
           <path d="M54 73 Q60 78 66 73" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- Tongue -->
           <path d="M56 75 Q60 88 64 75 Z" fill="#f43f5e"/>
         </svg>`,
 
       revolver_gun: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Barrel -->
           <rect x="46" y="34" width="58" height="14" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
           <rect x="96" y="29" width="5" height="6" fill="#475569"/>
-          <!-- Cylinder -->
           <rect x="42" y="44" width="24" height="20" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
-          <!-- Grip -->
           <path d="M44 58 L24 96 L40 100 L56 64 Z" fill="#92400e" stroke="#451a03" stroke-width="2"/>
-          <!-- Trigger Guard -->
           <path d="M56 64 Q64 74 52 74" fill="none" stroke="#cbd5e1" stroke-width="3"/>
         </svg>`,
 
@@ -1112,13 +1239,10 @@
 
       honeybee: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Wings -->
           <ellipse cx="48" cy="36" rx="14" ry="20" transform="rotate(-25 48 36)" fill="#e0f2fe" opacity="0.85" stroke="#7dd3fc" stroke-width="2"/>
           <ellipse cx="72" cy="36" rx="14" ry="20" transform="rotate(25 72 36)" fill="#e0f2fe" opacity="0.85" stroke="#7dd3fc" stroke-width="2"/>
-          <!-- Body -->
           <ellipse cx="60" cy="68" rx="30" ry="20" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/>
           <path d="M48 49 V87 M62 48 V88 M76 52 V84" stroke="#1e293b" stroke-width="6"/>
-          <!-- Stinger & Eyes -->
           <polygon points="90,68 102,64 90,74" fill="#1e293b"/>
           <circle cx="38" cy="64" r="3.5" fill="#0f172a"/>
         </svg>`,
@@ -1129,22 +1253,17 @@
           <text x="60" y="32" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">N</text>
           <text x="60" y="96" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">S</text>
           <text x="28" y="64" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">W</text>
-          <!-- Bold EAST Highlight -->
           <text x="90" y="65" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="900">E</text>
-          <!-- Arrow pointing EAST -->
           <polygon points="44,54 78,60 44,66" fill="#ef4444"/>
           <circle cx="60" cy="60" r="5" fill="#f8fafc"/>
         </svg>`,
 
       amma_saree: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Silk Saree Shoulders -->
           <path d="M24 102 Q30 72 60 72 Q90 72 96 102 Z" fill="#db2777" stroke="#fbbf24" stroke-width="3"/>
           <line x1="36" y1="78" x2="76" y2="102" stroke="#fbbf24" stroke-width="4"/>
-          <!-- Hair & Jasmine (Mallipoo) -->
           <circle cx="60" cy="46" r="22" fill="#1e293b"/>
           <path d="M38 56 Q60 66 82 56" fill="none" stroke="#f8fafc" stroke-width="5" stroke-dasharray="4 3"/>
-          <!-- Face & Bindi -->
           <circle cx="60" cy="46" r="16" fill="#fed7aa"/>
           <circle cx="60" cy="41" r="2.2" fill="#dc2626"/>
           <circle cx="54" cy="46" r="2" fill="#0f172a"/>
@@ -1156,7 +1275,6 @@
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <circle cx="72" cy="26" r="10" fill="#fbbf24"/>
           <path d="M64 38 L52 62 L32 70 M52 62 L68 78 L58 100 M64 42 L84 48 L92 38 M64 42 L44 48 L36 60" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Speed Lines -->
           <line x1="14" y1="42" x2="32" y2="42" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
           <line x1="10" y1="56" x2="26" y2="56" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
         </svg>`,
@@ -1188,11 +1306,8 @@
 
       indian_iron_box: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Coiled Cord -->
           <path d="M92 66 Q106 66 106 78 Q106 90 94 90" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Handle -->
           <path d="M38 56 Q44 32 76 32 L88 56" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
-          <!-- Heavy Iron Body -->
           <path d="M16 84 C20 60 44 54 92 54 L96 84 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
           <rect x="16" y="82" width="80" height="8" rx="3" fill="#64748b"/>
           <circle cx="64" cy="68" r="5" fill="#ef4444"/>
@@ -1200,15 +1315,12 @@
 
       peacock_mayil: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Fanned Feathers -->
           <path d="M60 76 L18 46 A48 48 0 0 1 102 46 Z" fill="#059669" stroke="#10b981" stroke-width="2"/>
-          <!-- Peacock Eyes on Feathers -->
           <circle cx="32" cy="48" r="6" fill="#0284c7" stroke="#fbbf24" stroke-width="2"/>
           <circle cx="46" cy="34" r="6" fill="#0284c7" stroke="#fbbf24" stroke-width="2"/>
           <circle cx="60" cy="28" r="6" fill="#0284c7" stroke="#fbbf24" stroke-width="2"/>
           <circle cx="74" cy="34" r="6" fill="#0284c7" stroke="#fbbf24" stroke-width="2"/>
           <circle cx="88" cy="48" r="6" fill="#0284c7" stroke="#fbbf24" stroke-width="2"/>
-          <!-- Vibrant Blue Neck & Body -->
           <ellipse cx="60" cy="84" rx="16" ry="20" fill="#1d4ed8"/>
           <path d="M60 76 V52" stroke="#1d4ed8" stroke-width="11" stroke-linecap="round"/>
           <circle cx="60" cy="48" r="9" fill="#1e40af"/>
@@ -1224,12 +1336,10 @@
 
       brass_chembu_pour: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Tilted Brass Chembu (Pitcher) -->
           <g transform="rotate(-38 50 48)">
             <ellipse cx="50" cy="54" rx="22" ry="20" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
             <rect x="38" y="26" width="24" height="12" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
           </g>
-          <!-- Pouring Water Stream -->
           <path d="M72 46 Q94 64 90 104" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
           <path d="M72 46 Q92 64 88 104" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
           <circle cx="80" cy="102" r="4" fill="#38bdf8"/>
@@ -1248,15 +1358,12 @@
 
       ewe_sheep: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Fluffy Wool -->
           <circle cx="44" cy="54" r="20" fill="#f8fafc"/>
           <circle cx="68" cy="50" r="22" fill="#f8fafc"/>
           <circle cx="82" cy="64" r="18" fill="#f8fafc"/>
           <circle cx="52" cy="70" r="18" fill="#f8fafc"/>
-          <!-- Face -->
           <ellipse cx="32" cy="62" rx="14" ry="16" fill="#334155"/>
           <circle cx="28" cy="58" r="2.5" fill="#ffffff"/>
-          <!-- Legs -->
           <line x1="46" y1="84" x2="46" y2="102" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
           <line x1="76" y1="82" x2="76" y2="102" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
         </svg>`,
@@ -1269,35 +1376,26 @@
 
       cruise_ship: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Smokestacks -->
           <rect x="44" y="26" width="12" height="18" fill="#ef4444"/>
           <rect x="64" y="26" width="12" height="18" fill="#ef4444"/>
-          <!-- Cabin Decks -->
           <rect x="30" y="44" width="60" height="18" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-          <!-- Hull -->
           <polygon points="14,62 106,62 94,88 26,88" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
-          <!-- Waves -->
           <path d="M12 94 Q28 86 44 94 T76 94 T108 94" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
         </svg>`,
 
       candle_wick: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Flame -->
           <path d="M60 12 C60 12 46 30 46 40 A14 14 0 0 0 74 40 C74 30 60 12 60 12 Z" fill="#f97316"/>
           <path d="M60 22 C60 22 53 33 53 40 A7 7 0 0 0 67 40 C67 33 60 22 60 22 Z" fill="#fde047"/>
-          <!-- Highlighted Wick -->
           <line x1="60" y1="42" x2="60" y2="56" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
-          <!-- Candle Body -->
           <rect x="42" y="56" width="36" height="48" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
           <path d="M42 64 Q52 72 60 64 Q68 74 78 64" fill="none" stroke="#fde68a" stroke-width="4"/>
         </svg>`,
 
       horned_ram: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Curled Ram Horns -->
           <path d="M44 44 C18 24 14 68 36 72" fill="none" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
           <path d="M76 44 C102 24 106 68 84 72" fill="none" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
-          <!-- Ram Face -->
           <path d="M40 44 Q60 34 80 44 L74 88 Q60 98 46 88 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
           <circle cx="50" cy="60" r="4" fill="#0f172a"/>
           <circle cx="70" cy="60" r="4" fill="#0f172a"/>
@@ -1306,35 +1404,27 @@
 
       golden_aura: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Glowing Aura Rings -->
           <circle cx="60" cy="60" r="44" fill="#fbbf24" opacity="0.18"/>
           <circle cx="60" cy="60" r="32" fill="#f59e0b" opacity="0.28"/>
-          <!-- Silhouette -->
           <circle cx="60" cy="40" r="14" fill="#fde047"/>
           <path d="M34 94 C36 68 48 60 60 60 C72 60 84 68 86 94 Z" fill="#fde047"/>
-          <!-- Sparkles -->
           <path d="M24 30 L27 22 L30 30 L38 33 L30 36 L27 44 L24 36 L16 33 Z" fill="#fef08a"/>
           <path d="M90 26 L92 20 L94 26 L100 28 L94 30 L92 36 L90 30 L84 28 Z" fill="#fef08a"/>
         </svg>`,
 
       paddy_tractor: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Green Paddy Field -->
           <rect x="10" y="78" width="100" height="28" rx="6" fill="#15803d"/>
-          <!-- Tractor Body -->
           <rect x="44" y="48" width="44" height="24" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
           <rect x="34" y="34" width="26" height="22" rx="3" fill="#dc2626"/>
           <rect x="39" y="38" width="16" height="12" rx="2" fill="#bae6fd"/>
-          <!-- Exhaust -->
           <rect x="78" y="34" width="5" height="14" fill="#475569"/>
-          <!-- Big Rear Wheel & Front Wheel -->
           <circle cx="42" cy="76" r="16" fill="#1e293b" stroke="#fbbf24" stroke-width="4"/>
           <circle cx="82" cy="82" r="10" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
         </svg>`,
 
       gold_bangles: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Gold Coins & South Indian Gold Bangles (Pon) -->
           <ellipse cx="48" cy="64" rx="24" ry="26" fill="none" stroke="#fbbf24" stroke-width="9"/>
           <ellipse cx="48" cy="64" rx="24" ry="26" fill="none" stroke="#b45309" stroke-width="2"/>
           <circle cx="78" cy="74" r="20" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
@@ -1350,7 +1440,6 @@
 
       chola_crown: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Ornate Chola Golden Crown -->
           <path d="M24 88 L30 44 L48 58 L60 22 L72 58 L90 44 L96 88 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
           <rect x="22" y="84" width="76" height="12" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2"/>
           <circle cx="60" cy="66" r="7" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
@@ -1360,10 +1449,8 @@
 
       marina_sand: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Ocean Waves -->
           <rect x="14" y="20" width="92" height="44" rx="10" fill="#0284c7"/>
           <path d="M14 54 Q36 44 60 54 T106 54 V66 H14 Z" fill="#bae6fd"/>
-          <!-- Golden Chennai Beach Sand -->
           <path d="M14 64 H106 V92 A10 10 0 0 1 96 102 H24 A10 10 0 0 1 14 92 Z" fill="#f59e0b"/>
           <circle cx="34" cy="82" r="2.5" fill="#b45309"/>
           <circle cx="62" cy="78" r="2.5" fill="#b45309"/>
@@ -1372,360 +1459,225 @@
 
       chennai_auto: `
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Iconic Yellow Chennai Auto-Rickshaw -->
           <path d="M24 68 V42 Q24 26 42 26 H76 Q90 26 94 42 L98 68 Z" fill="#1e293b"/>
           <path d="M20 64 H100 V88 H20 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
-          <!-- Windshield -->
           <path d="M64 34 H84 L88 58 H64 Z" fill="#bae6fd"/>
-          <!-- Headlight -->
           <circle cx="96" cy="74" r="5" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
-          <!-- Wheels -->
           <circle cx="36" cy="90" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
           <circle cx="84" cy="90" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
         </svg>`
     };
 
     // =========================================================================
-    // 3. EXACT 24 QUESTIONS DATA (Authentic Chennai/Tamil/GenZ SVG Clues)
+    // 4. ALL 24 QUESTIONS (4 SEGMENTS x 6 QUESTIONS)
     // =========================================================================
     const QUESTIONS = [
-      // ---------------- SEGMENT 1: WARM-UP (EASY - MULTIPLE CHOICE) ----------------
+      // SEGMENT 1: WARM-UP (EASY - MCQ)
       {
-        segment: 1,
-        category: "Kids & Movies",
-        clues: [
-          { art: "spider", tag: "", imageUrl: "" },
-          { art: "man_cape", tag: "", imageUrl: "" }
-        ],
+        segment: 1, category: "Kids & Movies",
+        clues: [{ art: "spider", tag: "", imageUrl: "" }, { art: "man_cape", tag: "", imageUrl: "" }],
         options: ["Spider-Man", "Iron Man", "Ant-Man", "Batman"],
-        answer: "Spider-Man",
-        aliases: ["spiderman"],
+        answer: "Spider-Man", aliases: ["spiderman"],
         hint: "Your friendly neighborhood superhero!",
         decode: "Spider + Man = Spider-Man!"
       },
       {
-        segment: 1,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "medu_vada", tag: "", imageUrl: "" },
-          { art: "chennai_central", tag: "", imageUrl: "" }
-        ],
+        segment: 1, category: "Tamil Cinema",
+        clues: [{ art: "medu_vada", tag: "", imageUrl: "" }, { art: "chennai_central", tag: "", imageUrl: "" }],
         options: ["Vada Chennai", "Chennai 28", "Madras", "Pudhupettai"],
-        answer: "Vada Chennai",
-        aliases: ["vadachennai"],
+        answer: "Vada Chennai", aliases: ["vadachennai"],
         hint: "Dhanush & Vetrimaaran's North Madras classic.",
         decode: "Medu Vada + Chennai Central = Vada Chennai!"
       },
       {
-        segment: 1,
-        category: "GenZ Slang",
-        clues: [
-          { art: "no_sign", tag: "", imageUrl: "" },
-          { art: "baseball_cap", tag: "", imageUrl: "" }
-        ],
+        segment: 1, category: "GenZ Slang",
+        clues: [{ art: "no_sign", tag: "", imageUrl: "" }, { art: "baseball_cap", tag: "", imageUrl: "" }],
         options: ["No Cap", "Low Key", "Big W", "Bet"],
-        answer: "No Cap",
-        aliases: ["nocap"],
+        answer: "No Cap", aliases: ["nocap"],
         hint: "Means 'for real' or 'no lie'.",
         decode: "No + Cap = No Cap (For real / no lie)!"
       },
       {
-        segment: 1,
-        category: "GenZ Slang",
-        clues: [
-          { art: "ghost", tag: "", imageUrl: "" },
-          { art: "smartphone_ticks", tag: "", imageUrl: "" }
-        ],
+        segment: 1, category: "GenZ Slang",
+        clues: [{ art: "ghost", tag: "", imageUrl: "" }, { art: "smartphone_ticks", tag: "", imageUrl: "" }],
         options: ["Ghosting", "Spamming", "Lurking", "Flexing"],
-        answer: "Ghosting",
-        aliases: ["ghosted", "ghost"],
+        answer: "Ghosting", aliases: ["ghosted", "ghost"],
         hint: "Disappearing from someone's chats after blue-ticking.",
         decode: "Ghost + Seen-on-Phone = Ghosting!"
       },
       {
-        segment: 1,
-        category: "Chennai Classic",
-        clues: [
-          { art: "coffee_filter", tag: "", imageUrl: "" },
-          { art: "davara_tumbler", tag: "", imageUrl: "" }
-        ],
+        segment: 1, category: "Chennai Classic",
+        clues: [{ art: "coffee_filter", tag: "", imageUrl: "" }, { art: "davara_tumbler", tag: "", imageUrl: "" }],
         options: ["Filter Coffee", "Cold Brew", "Masala Chai", "Espresso"],
-        answer: "Filter Coffee",
-        aliases: ["filter kaapi", "kaapi"],
+        answer: "Filter Coffee", aliases: ["filter kaapi", "kaapi"],
         hint: "Served frothy in a brass davara tumbler!",
         decode: "Steel Filter + Brass Davara Coffee = Filter Coffee!"
       },
       {
-        segment: 1,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "goat", tag: "", imageUrl: "" },
-          { art: "crown_bat", tag: "", imageUrl: "" }
-        ],
+        segment: 1, category: "Tamil Cinema",
+        clues: [{ art: "goat", tag: "", imageUrl: "" }, { art: "crown_bat", tag: "", imageUrl: "" }],
         options: ["GOAT", "Bigil", "Mersal", "Master"],
-        answer: "GOAT",
-        aliases: ["the goat", "greatest of all time"],
+        answer: "GOAT", aliases: ["the goat", "greatest of all time"],
         hint: "Thalapathy Vijay's Greatest Of All Time!",
         decode: "Goat + Champion Crown = GOAT!"
       },
 
-      // ---------------- SEGMENT 2: CLEVER CONNECTIONS (MEDIUM - TYPE-TO-SOLVE) ----------------
+      // SEGMENT 2: CLEVER CONNECTIONS (MEDIUM - TYPE-TO-SOLVE)
       {
-        segment: 2,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "eraser_rubber", tag: "", imageUrl: "" },
-          { art: "stumper_ball", tag: "", imageUrl: "" }
-        ],
+        segment: 2, category: "Tamil Cinema",
+        clues: [{ art: "eraser_rubber", tag: "", imageUrl: "" }, { art: "stumper_ball", tag: "", imageUrl: "" }],
         options: ["Lubber Pandhu", "Jeeva", "Kanaa", "Chennai 600028"],
-        answer: "Lubber Pandhu",
-        aliases: ["rubber pandhu", "lubber pandu", "rubber pandu"],
+        answer: "Lubber Pandhu", aliases: ["rubber pandhu", "lubber pandu", "rubber pandu"],
         hint: "School Rubber + Gully Cricket Ball in Tamil",
         decode: "Rubber (Lubber) + Stumper Ball (Pandhu) = Lubber Pandhu!"
       },
       {
-        segment: 2,
-        category: "GenZ Slang",
-        clues: [
-          { art: "kadai_flame", tag: "", imageUrl: "" },
-          { art: "chef_hat", tag: "", imageUrl: "" }
-        ],
+        segment: 2, category: "GenZ Slang",
+        clues: [{ art: "kadai_flame", tag: "", imageUrl: "" }, { art: "chef_hat", tag: "", imageUrl: "" }],
         options: ["Let Him Cook", "Hot Take", "Roast Session", "Chef Kiss"],
-        answer: "Let Him Cook",
-        aliases: ["lethimcook", "let her cook"],
+        answer: "Let Him Cook", aliases: ["lethimcook", "let her cook"],
         hint: "3-word phrase when someone is doing something brilliant",
         decode: "Sizzling Kadai + Chef Hat = Let Him Cook!"
       },
       {
-        segment: 2,
-        category: "GenZ Slang",
-        clues: [
-          { art: "brain", tag: "", imageUrl: "" },
-          { art: "phone_spiral", tag: "", imageUrl: "" }
-        ],
+        segment: 2, category: "GenZ Slang",
+        clues: [{ art: "brain", tag: "", imageUrl: "" }, { art: "phone_spiral", tag: "", imageUrl: "" }],
         options: ["Brainrot", "Mindblown", "Overthinking", "Doomscroll"],
-        answer: "Brainrot",
-        aliases: ["brain rot"],
+        answer: "Brainrot", aliases: ["brain rot"],
         hint: "What too much endless scrolling does to your head",
         decode: "Brain + Hypnotic Melting Phone = Brainrot!"
       },
       {
-        segment: 2,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "prison_bars", tag: "", imageUrl: "" },
-          { art: "ear_shades", tag: "", imageUrl: "" }
-        ],
+        segment: 2, category: "Tamil Cinema",
+        clues: [{ art: "prison_bars", tag: "", imageUrl: "" }, { art: "ear_shades", tag: "", imageUrl: "" }],
         options: ["Jailer", "Kaithi", "Petta", "Darbar"],
-        answer: "Jailer",
-        aliases: ["jailor"],
+        answer: "Jailer", aliases: ["jailor"],
         hint: "Sound it out: Prison + Body part",
         decode: "Jail + Ear = Jailer!"
       },
       {
-        segment: 2,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "coolie_shirt", tag: "", imageUrl: "" },
-          { art: "luggage_trunk", tag: "", imageUrl: "" }
-        ],
+        segment: 2, category: "Tamil Cinema",
+        clues: [{ art: "coolie_shirt", tag: "", imageUrl: "" }, { art: "luggage_trunk", tag: "", imageUrl: "" }],
         options: ["Coolie", "Kabali", "Vikram", "Leo"],
-        answer: "Coolie",
-        aliases: ["cooli"],
+        answer: "Coolie", aliases: ["cooli"],
         hint: "Red railway porter shirt + station luggage trunk",
         decode: "Railway Porter Badge + Steel Trunk = Coolie!"
       },
       {
-        segment: 2,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "rising_sun", tag: "", imageUrl: "" },
-          { art: "commercial_jet", tag: "", imageUrl: "" },
-          { art: "applause_hands", tag: "", imageUrl: "" }
-        ],
+        segment: 2, category: "Tamil Cinema",
+        clues: [{ art: "rising_sun", tag: "", imageUrl: "" }, { art: "commercial_jet", tag: "", imageUrl: "" }, { art: "applause_hands", tag: "", imageUrl: "" }],
         options: ["Soorarai Pottru", "Vaaranam Aayiram", "Ayan", "Jai Bhim"],
-        answer: "Soorarai Pottru",
-        aliases: ["soorarai potru", "surarai pottru"],
+        answer: "Soorarai Pottru", aliases: ["soorarai potru", "surarai pottru"],
         hint: "Sun + Taking flight + Praising the brave",
         decode: "Sooriyan + Flight + Praise = Soorarai Pottru!"
       },
 
-      // ---------------- SEGMENT 3: CRYPTIC CONNEXIONS (HARD - TYPE-TO-SOLVE) ----------------
+      // SEGMENT 3: CRYPTIC CONNEXIONS (HARD - TYPE-TO-SOLVE)
       {
-        segment: 3,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "indian_dog", tag: "", imageUrl: "" },
-          { art: "revolver_gun", tag: "", imageUrl: "" }
-        ],
+        segment: 3, category: "Tamil Cinema",
+        clues: [{ art: "indian_dog", tag: "", imageUrl: "" }, { art: "revolver_gun", tag: "", imageUrl: "" }],
         options: ["Nayagan", "Thalapathi", "Indian", "Anbe Sivam"],
-        answer: "Nayagan",
-        aliases: ["nayakan"],
+        answer: "Nayagan", aliases: ["nayakan"],
         hint: "Say the first picture in Tamil + the second in English!",
         decode: "Naai (Dog) + Gun = Nayagan!"
       },
       {
-        segment: 3,
-        category: "GenZ Slang",
-        clues: [
-          { art: "del_key", tag: "", imageUrl: "" },
-          { art: "loo_wc", tag: "", imageUrl: "" },
-          { art: "loo_wc", tag: "", imageUrl: "" }
-        ],
+        segment: 3, category: "GenZ Slang",
+        clues: [{ art: "del_key", tag: "", imageUrl: "" }, { art: "loo_wc", tag: "", imageUrl: "" }, { art: "loo_wc", tag: "", imageUrl: "" }],
         options: ["Delulu", "Sus", "Rizz", "Skibidi"],
-        answer: "Delulu",
-        aliases: ["delusional"],
+        answer: "Delulu", aliases: ["delusional"],
         hint: "Delete key + British word for toilet x2",
         decode: "Del + Loo + Loo = Delulu!"
       },
       {
-        segment: 3,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "honeybee", tag: "", imageUrl: "" },
-          { art: "compass_east", tag: "", imageUrl: "" }
-        ],
+        segment: 3, category: "Tamil Cinema",
+        clues: [{ art: "honeybee", tag: "", imageUrl: "" }, { art: "compass_east", tag: "", imageUrl: "" }],
         options: ["Beast", "Varisu", "Theri", "Kaththi"],
-        answer: "Beast",
-        aliases: [],
+        answer: "Beast", aliases: [],
         hint: "Insect + Compass direction highlighted in gold",
         decode: "Bee + East = Beast!"
       },
       {
-        segment: 3,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "amma_saree", tag: "AMMA", imageUrl: "" },
-          { art: "sprinter", tag: "", imageUrl: "" }
-        ],
+        segment: 3, category: "Tamil Cinema",
+        clues: [{ art: "amma_saree", tag: "AMMA", imageUrl: "" }, { art: "sprinter", tag: "", imageUrl: "" }],
         options: ["Amaran", "Maaveeran", "Doctor", "Don"],
-        answer: "Amaran",
-        aliases: [],
+        answer: "Amaran", aliases: [],
         hint: "Mom in Tamil + sprinting",
         decode: "Amma + Run = Amaran!"
       },
       {
-        segment: 3,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "water_drops", tag: "", imageUrl: "" },
-          { art: "necktie", tag: "", imageUrl: "" },
-          { art: "ant", tag: "", imageUrl: "" }
-        ],
+        segment: 3, category: "Tamil Cinema",
+        clues: [{ art: "water_drops", tag: "", imageUrl: "" }, { art: "necktie", tag: "", imageUrl: "" }, { art: "ant", tag: "", imageUrl: "" }],
         options: ["Vettaiyan", "Baashha", "Enthiran", "Sivaji"],
-        answer: "Vettaiyan",
-        aliases: ["vettaiyaan", "vettayan"],
+        answer: "Vettaiyan", aliases: ["vettaiyaan", "vettayan"],
         hint: "Sound it out in English: Damp + Neckwear + Tiny insect",
         decode: "Wet + Tie + Ant (An) = Vettaiyan!"
       },
       {
-        segment: 3,
-        category: "Movies",
-        clues: [
-          { art: "indian_iron_box", tag: "", imageUrl: "" },
-          { art: "man_cape", tag: "", imageUrl: "" }
-        ],
+        segment: 3, category: "Movies",
+        clues: [{ art: "indian_iron_box", tag: "", imageUrl: "" }, { art: "man_cape", tag: "", imageUrl: "" }],
         options: ["Iron Man", "Superman", "Aquaman", "Deadpool"],
-        answer: "Iron Man",
-        aliases: ["ironman"],
+        answer: "Iron Man", aliases: ["ironman"],
         hint: "Classic Indian clothes press + Superhero",
         decode: "Iron Box + Man = Iron Man!"
       },
 
-      // ---------------- SEGMENT 4: THE BOSS ROUND (EXPERT - TYPE-TO-SOLVE) ----------------
+      // SEGMENT 4: THE BOSS ROUND (EXPERT - TYPE-TO-SOLVE)
       {
-        segment: 4,
-        category: "Chennai Landmark",
-        clues: [
-          { art: "peacock_mayil", tag: "", imageUrl: "" },
-          { art: "letter_a", tag: "", imageUrl: "" },
-          { art: "brass_chembu_pour", tag: "", imageUrl: "" }
-        ],
+        segment: 4, category: "Chennai Landmark",
+        clues: [{ art: "peacock_mayil", tag: "", imageUrl: "" }, { art: "letter_a", tag: "", imageUrl: "" }, { art: "brass_chembu_pour", tag: "", imageUrl: "" }],
         options: ["Mylapore", "Triplicane", "Adyar", "Velachery"],
-        answer: "Mylapore",
-        aliases: ["mailapore", "mylapur"],
+        answer: "Mylapore", aliases: ["mailapore", "mylapur"],
         hint: "National bird in Tamil + Letter + Pouring water from a brass chembu",
         decode: "Mayil + A + Pour = Mylapore!"
       },
       {
-        segment: 4,
-        category: "GenZ Slang",
-        clues: [
-          { art: "chair_sit", tag: "", imageUrl: "" },
-          { art: "ewe_sheep", tag: "", imageUrl: "" },
-          { art: "number_eight", tag: "", imageUrl: "" },
-          { art: "cruise_ship", tag: "", imageUrl: "" }
-        ],
+        segment: 4, category: "GenZ Slang",
+        clues: [{ art: "chair_sit", tag: "", imageUrl: "" }, { art: "ewe_sheep", tag: "", imageUrl: "" }, { art: "number_eight", tag: "", imageUrl: "" }, { art: "cruise_ship", tag: "", imageUrl: "" }],
         options: ["Situationship", "Friendship", "Relationship", "Breadcrumbing"],
-        answer: "Situationship",
-        aliases: ["situation ship"],
+        answer: "Situationship", aliases: ["situation ship"],
         hint: "Sit + Female sheep (Ewe) + Number + Boat",
         decode: "Sit + Ewe + Eight + Ship = Situationship!"
       },
       {
-        segment: 4,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "candle_wick", tag: "", imageUrl: "" },
-          { art: "horned_ram", tag: "", imageUrl: "" }
-        ],
+        segment: 4, category: "Tamil Cinema",
+        clues: [{ art: "candle_wick", tag: "", imageUrl: "" }, { art: "horned_ram", tag: "", imageUrl: "" }],
         options: ["Vikram", "Kaithi", "Leo", "Rolex"],
-        answer: "Vikram",
-        aliases: [],
+        answer: "Vikram", aliases: [],
         hint: "The string inside a candle + Male sheep",
         decode: "Wick + Ram = Vikram!"
       },
       {
-        segment: 4,
-        category: "GenZ Slang",
-        clues: [
-          { art: "golden_aura", tag: "", imageUrl: "" },
-          { art: "paddy_tractor", tag: "", imageUrl: "" }
-        ],
+        segment: 4, category: "GenZ Slang",
+        clues: [{ art: "golden_aura", tag: "", imageUrl: "" }, { art: "paddy_tractor", tag: "", imageUrl: "" }],
         options: ["Aura Farming", "Main Character", "Vibe Check", "Clout Chasing"],
-        answer: "Aura Farming",
-        aliases: ["aurafarming"],
+        answer: "Aura Farming", aliases: ["aurafarming"],
         hint: "Glowing energy + Agriculture in the paddy fields",
         decode: "Golden Aura + Farming = Aura Farming!"
       },
       {
-        segment: 4,
-        category: "Tamil Cinema",
-        clues: [
-          { art: "gold_bangles", tag: "", imageUrl: "" },
-          { art: "flowing_river", tag: "", imageUrl: "" },
-          { art: "chola_crown", tag: "", imageUrl: "" }
-        ],
+        segment: 4, category: "Tamil Cinema",
+        clues: [{ art: "gold_bangles", tag: "", imageUrl: "" }, { art: "flowing_river", tag: "", imageUrl: "" }, { art: "chola_crown", tag: "", imageUrl: "" }],
         options: ["Ponniyin Selvan", "Baahubali", "Maharaja", "Kalki"],
-        answer: "Ponniyin Selvan",
-        aliases: ["ponniyin selvan 1", "ps1", "poniyin selvan"],
+        answer: "Ponniyin Selvan", aliases: ["ponniyin selvan 1", "ps1", "poniyin selvan"],
         hint: "Gold (Pon) + Kaveri River (Ponni) + Chola Crown",
         decode: "Pon (Gold) + Ponni River + Chola Crown = Ponniyin Selvan!"
       },
       {
-        segment: 4,
-        category: "Chennai Landmark",
-        clues: [
-          { art: "honeybee", tag: "", imageUrl: "" },
-          { art: "marina_sand", tag: "", imageUrl: "" },
-          { art: "chennai_auto", tag: "NAGAR", imageUrl: "" }
-        ],
+        segment: 4, category: "Chennai Landmark",
+        clues: [{ art: "honeybee", tag: "", imageUrl: "" }, { art: "marina_sand", tag: "", imageUrl: "" }, { art: "chennai_auto", tag: "NAGAR", imageUrl: "" }],
         options: ["Besant Nagar", "Anna Nagar", "T Nagar", "KK Nagar"],
-        answer: "Besant Nagar",
-        aliases: ["besantnagar", "bessie"],
+        answer: "Besant Nagar", aliases: ["besantnagar", "bessie"],
         hint: "Insect + Beach sand + Chennai locality",
         decode: "Bee + Sand + Nagar = Besant Nagar!"
       }
     ];
 
     // =========================================================================
-    // 4. FUZZY ANSWER MATCHING (Levenshtein Distance + Normalization)
+    // 5. FUZZY MATCHING & WEB AUDIO ENGINE
     // =========================================================================
     function normalizeText(str) {
-      return String(str || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '')
-        .trim();
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '').trim();
     }
 
     function levenshtein(a, b) {
@@ -1750,22 +1702,18 @@
       const validTargets = [question.answer, ...(question.aliases || [])].map(normalizeText);
       for (const target of validTargets) {
         if (cleaned === target) return true;
-        // Allow 1-character typo tolerance for words of length >= 5
         if (target.length >= 5 && levenshtein(cleaned, target) <= 1) return true;
       }
       return false;
     }
 
-    // =========================================================================
-    // 5. WEB AUDIO API SOUND ENGINE
-    // =========================================================================
     let soundEnabled = true;
     let audioCtx = null;
 
     function getAudioCtx() {
       if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
@@ -1805,174 +1753,239 @@
     }
 
     // =========================================================================
-    // 6. FIREBASE FIRESTORE SETUP (With Graceful Local Fallback)
+    // 6. FIREBASE FIRESTORE SETUP & LIVE STATE
     // =========================================================================
     let db = null;
     let auth = null;
     let currentUser = null;
     let useFirebase = false;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'nye-2027-connexions';
-    let leaderboardData = [];
+    let isHostMode = false;
+    let hostUnlocked = false;
+
+    let gameState = {
+      phase: 'lobby', // 'lobby' | 'question' | 'reveal' | 'finished'
+      questionIndex: 0,
+      questionStartedAt: 0,
+      sessionId: 'init'
+    };
+
+    let playersList = [];
+    let selectedAgeGroup = 'Adult';
+
+    let playerState = {
+      playerId: '',
+      hasJoined: false,
+      sessionId: '',
+      name: '',
+      flat: '',
+      ageGroup: 'Adult',
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      totalTime: 0,
+      lastAnsweredIndex: -1,
+      lastAnswerCorrect: false,
+      lastPointsEarned: 0,
+      renderedQuestionIndex: -1,
+      hintUsedThisQ: false,
+      mcqLifelineUsedThisQ: false,
+      answeredThisQ: false,
+      questionStartTime: 0
+    };
+
+    let playerTimerInterval = null;
+    let hostTimerInterval = null;
+
+    function getGameStateRef() {
+      return doc(db, 'nye2027_connexions', 'game_state');
+    }
+
+    function getPlayersColRef() {
+      return collection(db, 'nye2027_connexions', 'game_state', 'players');
+    }
+
+    function getPlayerDocRef(pid) {
+      return doc(db, 'nye2027_connexions', 'game_state', 'players', pid);
+    }
 
     function setSyncStatus(text, isOnline) {
       const pill = document.getElementById('sync-status-pill');
-      if (!pill) return;
-      pill.innerHTML = `<span class="h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${text}`;
+      if (pill) {
+        pill.innerHTML = `<span class="h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${text}`;
+      }
+      document.getElementById('offline-banner').classList.toggle('hidden', isOnline);
     }
 
-    async function initStorage() {
+    async function initFirebase() {
       try {
         let config = null;
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           config = JSON.parse(__firebase_config);
-        } else if (GITHUB_FIREBASE_CONFIG) {
+        } else {
           config = GITHUB_FIREBASE_CONFIG;
         }
 
-        if (config && config.apiKey) {
-          const app = initializeApp(config);
-          auth = getAuth(app);
-          db = getFirestore(app);
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          currentUser = auth.currentUser;
-          useFirebase = true;
-          setSyncStatus('Live Cloud Leaderboard Connected', true);
-          subscribeToLeaderboard();
-          return;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
         }
+
+        currentUser = auth.currentUser;
+        useFirebase = true;
+        setSyncStatus('Live Cloud Sync Connected', true);
+
+        // Subscribe to live game_state
+        onSnapshot(
+          getGameStateRef(),
+          (snap) => {
+            if (snap.exists()) {
+              gameState = { ...gameState, ...snap.data() };
+            } else {
+              gameState = { phase: 'lobby', questionIndex: 0, questionStartedAt: 0, sessionId: 'init' };
+            }
+            onGameStateChanged();
+          },
+          (err) => {
+            console.error('game_state listener error:', err);
+            showToast('Lost connection to live game state.', 'error');
+          }
+        );
+
+        // Subscribe to live players collection
+        onSnapshot(
+          getPlayersColRef(),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            playersList = sortPlayers(list);
+            onPlayersListChanged();
+          },
+          (err) => {
+            console.error('players listener error:', err);
+          }
+        );
+        return;
       } catch (err) {
-        console.warn('Firebase unavailable, using local fallback:', err);
+        console.warn('Firebase init failed, entering Local Demo Mode:', err);
       }
 
       useFirebase = false;
-      setSyncStatus('Local Mode Active (Firebase offline)', false);
-      loadLocalLeaderboard();
+      setSyncStatus('Local Demo Mode (Firebase Offline)', false);
+      onGameStateChanged();
+      onPlayersListChanged();
     }
 
-    function getLeaderboardCollectionRef() {
-      return collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-    }
-
-    function sortLeaderboard(entries) {
-      return [...entries].sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return (a.timeTaken || 9999) - (b.timeTaken || 9999);
+    function sortPlayers(list) {
+      return [...list].sort((a, b) => {
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (a.totalTime || 9999) - (b.totalTime || 9999);
       });
     }
 
-    function subscribeToLeaderboard() {
-      if (!useFirebase || !currentUser) return;
-      onSnapshot(
-        getLeaderboardCollectionRef(),
-        (snapshot) => {
-          const items = [];
-          snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
-          leaderboardData = sortLeaderboard(items);
-          renderAllLeaderboards();
-        },
-        (error) => {
-          console.error('Leaderboard listener error:', error);
-          showToast('Could not sync live leaderboard.', 'error');
-        }
-      );
-    }
-
-    function loadLocalLeaderboard() {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        leaderboardData = sortLeaderboard(raw ? JSON.parse(raw) : []);
-      } catch {
-        leaderboardData = [];
-      }
-      renderAllLeaderboards();
-    }
-
-    async function saveScoreEntry(entry) {
+    async function writeGameState(patch) {
+      const next = { ...gameState, ...patch };
+      gameState = next;
       if (useFirebase && currentUser) {
         try {
-          await addDoc(getLeaderboardCollectionRef(), entry);
+          await setDoc(getGameStateRef(), next, { merge: true });
           return;
         } catch (err) {
-          console.error('Error saving to Firestore:', err);
+          console.error('Failed to write game_state:', err);
+          showToast('Error syncing host action to cloud.', 'error');
         }
       }
-      const localEntry = { id: 'local_' + Date.now(), ...entry };
-      leaderboardData = sortLeaderboard([...leaderboardData, localEntry]);
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(leaderboardData));
-      } catch {}
-      renderAllLeaderboards();
+      onGameStateChanged();
     }
 
-    async function clearAllScores() {
+    async function writePlayerDoc() {
+      if (!playerState.playerId) return;
+      const payload = {
+        name: playerState.name,
+        flat: playerState.flat || 'Guest',
+        ageGroup: playerState.ageGroup,
+        score: playerState.score,
+        correctCount: playerState.correctCount,
+        streak: playerState.streak,
+        totalTime: Math.round(playerState.totalTime),
+        lastAnsweredIndex: playerState.lastAnsweredIndex,
+        lastAnswerCorrect: playerState.lastAnswerCorrect,
+        lastPointsEarned: playerState.lastPointsEarned,
+        joinedAt: Date.now()
+      };
+
       if (useFirebase && currentUser) {
         try {
-          const snap = await getDocs(getLeaderboardCollectionRef());
+          await setDoc(getPlayerDocRef(playerState.playerId), payload, { merge: true });
+          return;
+        } catch (err) {
+          console.error('Failed to write player doc:', err);
+        }
+      }
+
+      // Local demo mode fallback
+      const idx = playersList.findIndex((p) => p.id === playerState.playerId);
+      const localObj = { id: playerState.playerId, ...payload };
+      if (idx >= 0) playersList[idx] = localObj;
+      else playersList.push(localObj);
+      playersList = sortPlayers(playersList);
+      onPlayersListChanged();
+    }
+
+    async function resetEntireGame() {
+      if (useFirebase && currentUser) {
+        try {
+          const snap = await getDocs(getPlayersColRef());
           const deletes = [];
-          snap.forEach((d) => deletes.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', d.id))));
+          snap.forEach((d) => deletes.push(deleteDoc(getPlayerDocRef(d.id))));
           await Promise.all(deletes);
-          showToast('Live leaderboard reset!', 'success');
-          return;
         } catch (err) {
-          console.error('Reset failed:', err);
-          showToast('Failed to reset cloud leaderboard.', 'error');
-          return;
+          console.error('Error clearing players:', err);
         }
+      } else {
+        playersList = [];
       }
-      leaderboardData = [];
-      try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch {}
-      renderAllLeaderboards();
-      showToast('Local leaderboard cleared!', 'success');
+
+      await writeGameState({
+        phase: 'lobby',
+        questionIndex: 0,
+        questionStartedAt: 0,
+        sessionId: 'sess_' + Date.now()
+      });
+      onPlayersListChanged();
+      showToast('Game reset! Guests can now scan the QR code to join.', 'success');
     }
 
     // =========================================================================
-    // 7. GAME STATE & CORE FLOW
+    // 7. VIEW ROUTING & UTILITIES
     // =========================================================================
-    let selectedAgeGroup = 'Adult';
-
-    let state = {
-      playerName: '',
-      playerFlat: '',
-      ageGroup: 'Adult',
-      currentIndex: 0,
-      score: 0,
-      correctCount: 0,
-      segmentCorrectCount: 0,
-      streak: 0,
-      bestStreak: 0,
-      totalTimeSpent: 0,
-      hintUsedThisQ: false,
-      mcqLifelineUsedThisQ: false,
-      answeredThisQ: false,
-      timerInterval: null,
-      timeLeftMs: 25000,
-      currentTimerSec: 25,
-      questionStartTime: 0
-    };
-
     const views = {
       landing: document.getElementById('view-landing'),
-      quiz: document.getElementById('view-quiz'),
-      segmentComplete: document.getElementById('view-segment-complete'),
-      results: document.getElementById('view-results'),
+      playerLobby: document.getElementById('view-player-lobby'),
+      playerQuestion: document.getElementById('view-player-question'),
+      playerReveal: document.getElementById('view-player-reveal'),
+      playerFinished: document.getElementById('view-player-finished'),
       host: document.getElementById('view-host')
     };
 
-    function showView(viewName) {
-      Object.entries(views).forEach(([key, el]) => {
-        el.classList.toggle('hidden', key !== viewName);
+    function showView(name) {
+      Object.entries(views).forEach(([k, el]) => {
+        if (el) el.classList.toggle('hidden', k !== name);
       });
-      document.getElementById('host-btn-label').textContent = viewName === 'host' ? 'Join Quiz' : 'Host & QR';
-      if (viewName === 'host') {
-        renderQRCode();
-        renderAllLeaderboards();
-      }
+      document.getElementById('host-btn-label').textContent = name === 'host' ? 'Player View' : 'Host Control';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function showToast(message, type = 'info') {
@@ -1993,386 +2006,6 @@
       }, 2800);
     }
 
-    function startQuiz(name, flat, ageGroup) {
-      state.playerName = name.trim();
-      state.playerFlat = flat.trim();
-      state.ageGroup = ageGroup;
-      state.currentIndex = 0;
-      state.score = 0;
-      state.correctCount = 0;
-      state.segmentCorrectCount = 0;
-      state.streak = 0;
-      state.bestStreak = 0;
-      state.totalTimeSpent = 0;
-      showView('quiz');
-      loadQuestion();
-    }
-
-    function renderWordBlanks(answer, reveal = false) {
-      const container = document.getElementById('word-blanks-container');
-      container.innerHTML = '';
-      const words = answer.split(' ');
-      words.forEach((word) => {
-        const wordWrap = document.createElement('div');
-        wordWrap.className = 'inline-flex items-center gap-1';
-        for (const ch of word) {
-          const box = document.createElement('span');
-          if (/[a-zA-Z0-9]/.test(ch)) {
-            box.className = 'letter-box';
-            box.textContent = reveal ? ch.toUpperCase() : '';
-          } else {
-            box.className = 'px-0.5 text-amber-400 font-black';
-            box.textContent = ch;
-          }
-          wordWrap.appendChild(box);
-        }
-        container.appendChild(wordWrap);
-      });
-    }
-
-    function renderMCQButtons(q) {
-      const optionsContainer = document.getElementById('options-container');
-      optionsContainer.innerHTML = '';
-      optionsContainer.classList.remove('hidden');
-      const letters = ['A', 'B', 'C', 'D'];
-      q.options.forEach((opt, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.option = opt;
-        btn.className = 'option-btn flex items-center gap-3 rounded-2xl border border-white/15 bg-slate-800/85 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-white hover:border-amber-400/60 hover:bg-slate-700/90 active:scale-[0.98] transition';
-        btn.innerHTML = `
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-black text-amber-300">${letters[i]}</span>
-          <span>${opt}</span>
-        `;
-        btn.addEventListener('click', () => handleMCQAnswer(opt, btn));
-        optionsContainer.appendChild(btn);
-      });
-    }
-
-    function loadQuestion() {
-      clearInterval(state.timerInterval);
-      const q = QUESTIONS[state.currentIndex];
-      const seg = SEGMENTS[q.segment];
-
-      state.hintUsedThisQ = false;
-      state.mcqLifelineUsedThisQ = false;
-      state.answeredThisQ = false;
-      state.currentTimerSec = seg.timerSec;
-      state.timeLeftMs = seg.timerSec * 1000;
-      state.questionStartTime = Date.now();
-
-      // Update HUD
-      const segBadge = document.getElementById('hud-segment-badge');
-      segBadge.textContent = `${seg.name} (${seg.difficulty})`;
-      segBadge.className = `rounded-xl border px-3 py-1.5 text-xs font-black uppercase tracking-wide ${seg.badgeClass}`;
-
-      document.getElementById('hud-q-counter').textContent = `Q ${state.currentIndex + 1} / ${QUESTIONS.length}`;
-      document.getElementById('hud-category').textContent = q.category;
-      document.getElementById('hud-score').textContent = state.score.toLocaleString();
-      document.getElementById('quiz-progress-bar').style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
-
-      const streakBadge = document.getElementById('hud-streak-badge');
-      if (state.streak >= 2) {
-        streakBadge.textContent = `🔥 ${state.streak}`;
-        streakBadge.classList.remove('hidden');
-      } else {
-        streakBadge.classList.add('hidden');
-      }
-
-      // Reset Hint & Feedback
-      document.getElementById('hint-box').classList.add('hidden');
-      document.getElementById('hint-text').textContent = q.hint;
-      document.getElementById('feedback-banner').classList.add('hidden');
-      // Render Visual Clue Cards (Custom Authentic SVG Art with optional imageUrl override)
-      const cluesContainer = document.getElementById('clues-container');
-      cluesContainer.innerHTML = '';
-      q.clues.forEach((clue, idx) => {
-        const card = document.createElement('div');
-        card.className = 'clue-card relative flex flex-col items-center justify-center rounded-2xl p-3 sm:p-4 min-w-[96px] sm:min-w-[122px] flex-1 max-w-[152px]';
-
-        const tagHtml = clue.tag
-          ? `<span class="mt-2 inline-block rounded-lg border border-amber-400/50 bg-amber-400/20 px-2.5 py-0.5 text-xs font-black tracking-wider text-amber-300 shadow-sm">${clue.tag}</span>`
-          : '';
-
-        const svgMarkup = SVG_ART[clue.art] || '';
-
-        if (clue.imageUrl) {
-          card.innerHTML = `
-            <img src="${clue.imageUrl}" alt="Clue" class="h-20 w-20 sm:h-24 sm:w-24 rounded-xl object-cover"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <div class="hidden clue-svg-wrap h-20 w-20 sm:h-24 sm:w-24 select-none">${svgMarkup}</div>
-            ${tagHtml}
-          `;
-        } else {
-          card.innerHTML = `
-            <div class="clue-svg-wrap h-20 w-20 sm:h-24 sm:w-24 select-none">${svgMarkup}</div>
-            ${tagHtml}
-          `;
-        }
-        cluesContainer.appendChild(card);
-
-        if (idx < q.clues.length - 1) {
-          const plus = document.createElement('div');
-          plus.className = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/40 text-lg font-black text-amber-300';
-          plus.textContent = '+';
-          cluesContainer.appendChild(plus);
-        }
-      });
-
-      // Configure Mode: MCQ (Segment 1) vs Type-to-Solve (Segments 2, 3, 4)
-      const lifelinesBar = document.getElementById('lifelines-bar');
-      const typeArea = document.getElementById('type-solve-area');
-      const optionsContainer = document.getElementById('options-container');
-      const promptLabel = document.getElementById('question-prompt-label');
-
-      if (seg.mode === 'mcq') {
-        promptLabel.textContent = 'Warm-Up: Pick the right connection!';
-        lifelinesBar.classList.add('hidden');
-        typeArea.classList.add('hidden');
-        renderMCQButtons(q);
-      } else {
-        promptLabel.textContent = 'Type-to-Solve: Sound out the pictures!';
-        lifelinesBar.classList.remove('hidden');
-        document.getElementById('lifeline-hint-btn').disabled = false;
-        document.getElementById('lifeline-mcq-btn').disabled = false;
-
-        typeArea.classList.remove('hidden');
-        optionsContainer.classList.add('hidden');
-        optionsContainer.innerHTML = '';
-
-        renderWordBlanks(q.answer, false);
-        const input = document.getElementById('type-answer-input');
-        input.value = '';
-        input.disabled = false;
-        document.getElementById('type-submit-btn').disabled = false;
-        setTimeout(() => input.focus(), 60);
-      }
-
-      // Start Countdown Timer
-      updateTimerUI();
-      state.timerInterval = setInterval(() => {
-        state.timeLeftMs -= 100;
-        if (state.timeLeftMs <= 0) {
-          state.timeLeftMs = 0;
-          updateTimerUI();
-          clearInterval(state.timerInterval);
-          finalizeQuestion(false, true, null);
-        } else {
-          updateTimerUI();
-        }
-      }, 100);
-    }
-
-    function updateTimerUI() {
-      const pct = Math.max(0, (state.timeLeftMs / (state.currentTimerSec * 1000)) * 100);
-      const secs = Math.ceil(state.timeLeftMs / 1000);
-      const bar = document.getElementById('timer-bar');
-      const txt = document.getElementById('timer-text');
-
-      bar.style.width = `${pct}%`;
-      txt.textContent = `${secs}s`;
-
-      if (secs <= 7) {
-        bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-100';
-        txt.className = 'w-11 text-right text-sm font-extrabold tabular-nums text-rose-400';
-      } else if (secs <= 14) {
-        bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-100';
-        txt.className = 'w-11 text-right text-sm font-extrabold tabular-nums text-amber-400';
-      } else {
-        bar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-100';
-        txt.className = 'w-11 text-right text-sm font-extrabold tabular-nums text-emerald-400';
-      }
-    }
-
-    function handleMCQAnswer(selectedOption, clickedBtn) {
-      if (state.answeredThisQ) return;
-      const q = QUESTIONS[state.currentIndex];
-      const isCorrect = selectedOption === q.answer;
-      finalizeQuestion(isCorrect, false, clickedBtn);
-    }
-
-    function handleTypedAnswer() {
-      if (state.answeredThisQ) return;
-      const input = document.getElementById('type-answer-input');
-      const val = input.value.trim();
-      if (!val) return;
-      const q = QUESTIONS[state.currentIndex];
-      const isCorrect = isAnswerMatch(val, q);
-      finalizeQuestion(isCorrect, false, null);
-    }
-
-    function finalizeQuestion(isCorrect, isTimeout, clickedBtn) {
-      if (state.answeredThisQ) return;
-      state.answeredThisQ = true;
-      clearInterval(state.timerInterval);
-
-      const q = QUESTIONS[state.currentIndex];
-      const seg = SEGMENTS[q.segment];
-      const elapsedSec = Math.min(seg.timerSec, (Date.now() - state.questionStartTime) / 1000);
-      state.totalTimeSpent += elapsedSec;
-
-      // Disable inputs & lifelines
-      document.getElementById('lifeline-hint-btn').disabled = true;
-      document.getElementById('lifeline-mcq-btn').disabled = true;
-      document.getElementById('type-answer-input').disabled = true;
-      document.getElementById('type-submit-btn').disabled = true;
-
-      if (seg.mode === 'type') {
-        renderWordBlanks(q.answer, true);
-      }
-
-      // Highlight MCQ buttons if visible
-      document.querySelectorAll('.option-btn').forEach((btn) => {
-        btn.disabled = true;
-        if (btn.dataset.option === q.answer) {
-          btn.className = 'option-btn flex items-center gap-3 rounded-2xl border-2 border-emerald-400 bg-emerald-500/25 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-white';
-        } else if (btn === clickedBtn && !isCorrect) {
-          btn.className = 'option-btn flex items-center gap-3 rounded-2xl border-2 border-rose-500 bg-rose-500/25 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-rose-200';
-        } else {
-          btn.className = 'option-btn flex items-center gap-3 rounded-2xl border border-white/5 bg-slate-900/50 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-slate-500 opacity-60';
-        }
-      });
-
-      // Calculate Points
-      let earnedPoints = 0;
-      if (isCorrect) {
-        state.correctCount++;
-        state.segmentCorrectCount++;
-        state.streak++;
-        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-
-        const speedRatio = Math.max(0, state.timeLeftMs / (seg.timerSec * 1000));
-        const speedBonus = Math.round(speedRatio * (seg.basePoints * 0.5));
-        let rawPoints = seg.basePoints + speedBonus;
-
-        if (state.mcqLifelineUsedThisQ) {
-          rawPoints = Math.round(rawPoints * 0.5);
-        }
-        if (state.hintUsedThisQ) {
-          rawPoints = Math.max(20, rawPoints - 40);
-        }
-        earnedPoints = rawPoints;
-        state.score += earnedPoints;
-        playCorrectSound();
-      } else {
-        state.streak = 0;
-        playWrongSound();
-      }
-
-      document.getElementById('hud-score').textContent = state.score.toLocaleString();
-
-      // Feedback Banner
-      const banner = document.getElementById('feedback-banner');
-      const title = document.getElementById('feedback-title');
-      const decodeEl = document.getElementById('feedback-decode');
-      const ptsEl = document.getElementById('feedback-points');
-      const nextBtn = document.getElementById('next-q-btn');
-
-      banner.classList.remove('hidden');
-      if (isCorrect) {
-        banner.className = 'mt-5 rounded-2xl border border-emerald-400/40 bg-emerald-950/65 p-4 animate-pop';
-        title.textContent = `✅ Spot On! "${q.answer}"`;
-        title.className = 'text-base font-extrabold text-emerald-300';
-        ptsEl.textContent = `+${earnedPoints} pts`;
-        ptsEl.className = 'shrink-0 rounded-xl bg-emerald-500/20 px-3 py-1.5 text-sm font-black text-emerald-300';
-      } else if (isTimeout) {
-        banner.className = 'mt-5 rounded-2xl border border-amber-400/40 bg-amber-950/65 p-4 animate-pop';
-        title.textContent = `⏱️ Time's Up! Answer: ${q.answer}`;
-        title.className = 'text-base font-extrabold text-amber-300';
-        ptsEl.textContent = '+0 pts';
-        ptsEl.className = 'shrink-0 rounded-xl bg-white/10 px-3 py-1.5 text-sm font-black text-slate-300';
-      } else {
-        banner.className = 'mt-5 rounded-2xl border border-rose-400/40 bg-rose-950/65 p-4 animate-pop';
-        title.textContent = `❌ Close! Answer: ${q.answer}`;
-        title.className = 'text-base font-extrabold text-rose-300';
-        ptsEl.textContent = '+0 pts';
-        ptsEl.className = 'shrink-0 rounded-xl bg-white/10 px-3 py-1.5 text-sm font-black text-slate-300';
-      }
-
-      decodeEl.textContent = q.decode;
-
-      const isEndOfSegment = (state.currentIndex + 1) % 6 === 0;
-      const isLastQuestion = state.currentIndex === QUESTIONS.length - 1;
-      if (isLastQuestion) {
-        nextBtn.textContent = '🏆 Finish Boss Round & View Leaderboard →';
-      } else if (isEndOfSegment) {
-        nextBtn.textContent = `🎉 Complete Segment ${q.segment} →`;
-      } else {
-        nextBtn.textContent = 'Next Question →';
-      }
-    }
-
-    function showSegmentCompleteScreen(completedSegNum) {
-      playLevelUpFanfare();
-      launchConfetti();
-
-      const completedSeg = SEGMENTS[completedSegNum];
-      const nextSeg = SEGMENTS[completedSegNum + 1];
-      const segAcc = Math.round((state.segmentCorrectCount / 6) * 100);
-
-      document.getElementById('seg-complete-icon').textContent = completedSeg.icon;
-      document.getElementById('seg-complete-badge').textContent = `Segment ${completedSegNum} Complete!`;
-      document.getElementById('seg-complete-title').textContent = completedSeg.completeTitle;
-
-      document.getElementById('seg-stat-acc').textContent = `${segAcc}%`;
-      document.getElementById('seg-stat-score').textContent = state.score.toLocaleString();
-      document.getElementById('seg-stat-streak').textContent = `🔥 ${state.bestStreak}`;
-
-      const nextNameEl = document.getElementById('next-seg-name');
-      nextNameEl.textContent = `${nextSeg.name} (${nextSeg.difficulty})`;
-      nextNameEl.className = `mt-0.5 text-lg font-black ${nextSeg.previewColor}`;
-      document.getElementById('next-seg-desc').textContent = nextSeg.desc;
-      document.getElementById('start-next-seg-btn').textContent = `Start ${nextSeg.name} →`;
-
-      showView('segmentComplete');
-    }
-
-    async function finishQuiz() {
-      playLevelUpFanfare();
-      launchConfetti();
-
-      const accuracy = Math.round((state.correctCount / QUESTIONS.length) * 100);
-      const timeTaken = Math.round(state.totalTimeSpent);
-
-      const entry = {
-        name: state.playerName,
-        flat: state.playerFlat || 'Guest',
-        ageGroup: state.ageGroup,
-        score: state.score,
-        accuracy,
-        correctCount: state.correctCount,
-        totalQuestions: QUESTIONS.length,
-        timeTaken,
-        createdAt: Date.now()
-      };
-
-      await saveScoreEntry(entry);
-
-      document.getElementById('res-player-name').textContent = state.playerName;
-      document.getElementById('res-score').textContent = state.score.toLocaleString();
-      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
-      document.getElementById('res-time').textContent = `${timeTaken}s`;
-
-      const rankIdx = leaderboardData.findIndex(
-        (p) => p.name === entry.name && p.score === entry.score && p.timeTaken === entry.timeTaken
-      );
-      document.getElementById('res-rank').textContent = rankIdx >= 0 ? `#${rankIdx + 1}` : '#1';
-
-      showView('results');
-      renderAllLeaderboards();
-    }
-
-    // =========================================================================
-    // 8. LEADERBOARD & QR CODE RENDERING
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function getAgeBadgeHtml(ageGroup) {
       const map = {
         Kid: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
@@ -2383,73 +2016,78 @@
       return `<span class="inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${cls}">${escapeHtml(ageGroup || 'Player')}</span>`;
     }
 
-    function renderLeaderboardRows(containerId) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
+    function renderClueCards(containerEl, clues, isLarge = false) {
+      containerEl.innerHTML = '';
+      clues.forEach((clue, idx) => {
+        const card = document.createElement('div');
+        card.className = isLarge
+          ? 'clue-card relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-6 min-w-[120px] sm:min-w-[164px]'
+          : 'clue-card relative flex flex-col items-center justify-center rounded-2xl p-3 sm:p-4 min-w-[94px] sm:min-w-[122px] flex-1 max-w-[152px]';
 
-      if (leaderboardData.length === 0) {
-        el.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-white/15 py-10 text-center text-sm text-slate-400">
-            No players have finished yet. Scan the QR code and be the first on the board! 🚀
-          </div>
-        `;
-        return;
-      }
+        const tagHtml = clue.tag
+          ? `<span class="mt-2 inline-block rounded-lg border border-amber-400/50 bg-amber-400/20 px-2.5 py-0.5 text-xs font-black tracking-wider text-amber-300">${escapeHtml(clue.tag)}</span>`
+          : '';
 
-      el.innerHTML = leaderboardData.map((p, idx) => {
-        const rank = idx + 1;
-        const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-        const highlight = rank === 1
-          ? 'border-amber-400/40 bg-amber-400/10'
-          : rank === 2
-          ? 'border-slate-300/30 bg-slate-300/5'
-          : rank === 3
-          ? 'border-orange-400/30 bg-orange-400/5'
-          : 'border-white/10 bg-slate-900/60';
+        const sizeCls = isLarge ? 'h-24 w-24 sm:h-32 sm:w-32' : 'h-20 w-20 sm:h-24 sm:w-24';
+        const svgMarkup = SVG_ART[clue.art] || '';
 
-        return `
-          <div class="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${highlight}">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/30 text-sm font-black text-white">
-                ${badge}
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="truncate text-sm sm:text-base font-bold text-white">${escapeHtml(p.name)}</span>
-                  ${getAgeBadgeHtml(p.ageGroup)}
-                </div>
-                <div class="text-xs text-slate-400 mt-0.5">
-                  Flat: <span class="text-slate-300">${escapeHtml(p.flat || 'Guest')}</span> • ${p.accuracy ?? 0}% acc • ${p.timeTaken ?? 0}s
-                </div>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <div class="text-base sm:text-lg font-black text-amber-400">${(p.score || 0).toLocaleString()}</div>
-              <div class="text-[10px] font-semibold uppercase text-slate-400">pts</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+        if (clue.imageUrl) {
+          card.innerHTML = `
+            <img src="${clue.imageUrl}" alt="Clue" class="${sizeCls} rounded-xl object-cover"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div class="hidden clue-svg-wrap ${sizeCls} select-none">${svgMarkup}</div>
+            ${tagHtml}
+          `;
+        } else {
+          card.innerHTML = `<div class="clue-svg-wrap ${sizeCls} select-none">${svgMarkup}</div>${tagHtml}`;
+        }
+        containerEl.appendChild(card);
+
+        if (idx < clues.length - 1) {
+          const plus = document.createElement('div');
+          plus.className = isLarge
+            ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/40 text-2xl font-black text-amber-300'
+            : 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/40 text-lg font-black text-amber-300';
+          plus.textContent = '+';
+          containerEl.appendChild(plus);
+        }
+      });
     }
 
-    function renderHostPodium() {
-      const podium = document.getElementById('host-podium');
-      const countEl = document.getElementById('host-player-count');
-      if (countEl) {
-        countEl.textContent = `${leaderboardData.length} player${leaderboardData.length === 1 ? '' : 's'} finished`;
-      }
-      if (!podium) return;
+    function renderWordBlanks(containerEl, answer, isLarge = false) {
+      containerEl.innerHTML = '';
+      answer.split(' ').forEach((word) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'inline-flex items-center gap-1';
+        for (const ch of word) {
+          const box = document.createElement('span');
+          if (/[a-zA-Z0-9]/.test(ch)) {
+            box.className = isLarge ? 'letter-box-lg' : 'letter-box';
+          } else {
+            box.className = 'px-0.5 text-amber-400 font-black';
+            box.textContent = ch;
+          }
+          wrap.appendChild(box);
+        }
+        containerEl.appendChild(wrap);
+      });
+    }
 
-      const top3 = [leaderboardData[1], leaderboardData[0], leaderboardData[2]];
+    // =========================================================================
+    // 8. SHARED LEADERBOARD & PODIUM RENDERING
+    // =========================================================================
+    function renderPodium(containerEl) {
+      if (!containerEl) return;
+      const top3 = [playersList[1], playersList[0], playersList[2]];
       const styles = [
         { medal: '🥈', height: 'h-24', bg: 'from-slate-400/30 to-slate-600/20 border-slate-300/40', label: '2nd' },
         { medal: '🥇', height: 'h-32', bg: 'from-amber-400/35 to-orange-500/20 border-amber-400/60', label: '1st' },
         { medal: '🥉', height: 'h-20', bg: 'from-orange-500/30 to-amber-700/20 border-orange-400/40', label: '3rd' }
       ];
 
-      podium.innerHTML = top3.map((player, i) => {
+      containerEl.innerHTML = top3.map((p, i) => {
         const s = styles[i];
-        if (!player) {
+        if (!p) {
           return `
             <div class="flex flex-col items-center">
               <div class="text-xs text-slate-500 mb-2">—</div>
@@ -2462,23 +2100,184 @@
         return `
           <div class="flex flex-col items-center">
             <div class="text-2xl mb-1">${s.medal}</div>
-            <div class="max-w-full truncate px-1 text-xs sm:text-sm font-extrabold text-white">${escapeHtml(player.name)}</div>
-            <div class="text-[11px] font-bold text-amber-300 mb-2">${(player.score || 0).toLocaleString()} pts</div>
+            <div class="max-w-full truncate px-1 text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-bold text-amber-300 mb-2">${(p.score || 0).toLocaleString()} pts</div>
             <div class="w-full ${s.height} rounded-t-2xl border bg-gradient-to-b ${s.bg} flex flex-col items-center justify-center px-1 text-center">
               <span class="text-xs font-black text-white">${s.label}</span>
-              <span class="text-[10px] text-slate-300 truncate max-w-full">${escapeHtml(player.ageGroup || 'Player')}</span>
+              <span class="text-[10px] text-slate-300 truncate max-w-full">${escapeHtml(p.ageGroup || 'Player')}</span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function renderAllLeaderboards() {
-      renderLeaderboardRows('results-leaderboard-list');
-      renderLeaderboardRows('host-leaderboard-list');
-      renderHostPodium();
+    function renderLeaderboardList(containerEl, limit = 0, showRoundDelta = true) {
+      if (!containerEl) return;
+      const list = limit > 0 ? playersList.slice(0, limit) : playersList;
+      if (list.length === 0) {
+        containerEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-white/15 py-8 text-center text-sm text-slate-400">
+            No players on the board yet!
+          </div>
+        `;
+        return;
+      }
+
+      const currentIdx = gameState.questionIndex || 0;
+      containerEl.innerHTML = list.map((p, idx) => {
+        const rank = idx + 1;
+        const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        const isMe = p.id === playerState.playerId;
+        const highlight = isMe
+          ? 'border-sky-400/60 bg-sky-500/15'
+          : rank === 1
+          ? 'border-amber-400/40 bg-amber-400/10'
+          : 'border-white/10 bg-slate-900/60';
+
+        const earnedThisRound = (showRoundDelta && p.lastAnsweredIndex === currentIdx && (p.lastPointsEarned || 0) > 0)
+          ? `<span class="ml-1.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 px-1.5 py-0.5 text-[10px] font-black text-emerald-300">+${p.lastPointsEarned}</span>`
+          : '';
+
+        return `
+          <div class="flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 ${highlight}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-black/30 text-xs sm:text-sm font-black text-white">
+                ${badge}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="truncate text-sm font-bold text-white">${escapeHtml(p.name)}</span>
+                  ${getAgeBadgeHtml(p.ageGroup)}
+                  ${earnedThisRound}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  Flat: <span class="text-slate-300">${escapeHtml(p.flat || 'Guest')}</span>
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <div class="text-base font-black text-amber-400 tabular-nums">${(p.score || 0).toLocaleString()}</div>
+              <div class="text-[10px] font-semibold uppercase text-slate-400">pts</div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
+    // =========================================================================
+    // 9. STATE CHANGE ORCHESTRATION (HOST + PLAYER SYNC)
+    // =========================================================================
+    function onPlayersListChanged() {
+      const count = playersList.length;
+
+      // Update Lobby counts & chips
+      const lobbyCountEl = document.getElementById('lobby-joined-count');
+      if (lobbyCountEl) lobbyCountEl.textContent = `${count} neighbor${count === 1 ? '' : 's'} joined`;
+
+      const hostLobbyCount = document.getElementById('host-lobby-count');
+      if (hostLobbyCount) hostLobbyCount.textContent = `${count} player${count === 1 ? '' : 's'} joined`;
+
+      const chipsEl = document.getElementById('host-lobby-players');
+      if (chipsEl) {
+        if (count === 0) {
+          chipsEl.innerHTML = `<div class="w-full text-center text-sm text-slate-400 py-14">Waiting for neighbors to scan the QR code and join... 📱</div>`;
+        } else {
+          chipsEl.innerHTML = playersList.map((p) => `
+            <span class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-800/90 px-3 py-1.5 text-xs sm:text-sm font-bold text-white animate-pop">
+              <span>${escapeHtml(p.name)}</span>
+              <span class="text-[11px] text-slate-400">(${escapeHtml(p.flat || 'Guest')})</span>
+              ${getAgeBadgeHtml(p.ageGroup)}
+            </span>
+          `).join('');
+        }
+      }
+
+      // Update Host Answered Counter
+      const idx = gameState.questionIndex || 0;
+      const answeredCount = playersList.filter((p) => (p.lastAnsweredIndex ?? -1) === idx).length;
+      const answeredPill = document.getElementById('host-answered-pill');
+      if (answeredPill) {
+        answeredPill.textContent = `✅ ${answeredCount} / ${count} Players Answered`;
+      }
+
+      // Update Reveal & Final Leaderboards
+      const revealCountEl = document.getElementById('host-reveal-player-count');
+      if (revealCountEl) revealCountEl.textContent = `${count} player${count === 1 ? '' : 's'} ranked`;
+
+      renderPodium(document.getElementById('host-reveal-podium'));
+      renderLeaderboardList(document.getElementById('host-reveal-leaderboard'), 0, true);
+      renderPodium(document.getElementById('host-final-podium'));
+      renderLeaderboardList(document.getElementById('host-final-leaderboard'), 0, false);
+
+      // Player-side leaderboards & rank
+      renderLeaderboardList(document.getElementById('player-reveal-top5'), 5, true);
+      renderLeaderboardList(document.getElementById('player-final-leaderboard'), 0, false);
+
+      if (playerState.hasJoined) {
+        const myRank = playersList.findIndex((p) => p.id === playerState.playerId);
+        const rankStr = myRank >= 0 ? `#${myRank + 1}` : '#1';
+        const revRankEl = document.getElementById('player-reveal-rank');
+        if (revRankEl) revRankEl.textContent = rankStr;
+        const finRankEl = document.getElementById('fin-rank');
+        if (finRankEl) finRankEl.textContent = rankStr;
+      }
+    }
+
+    function onGameStateChanged() {
+      if (isHostMode) {
+        renderHostScreen();
+        return;
+      }
+
+      if (!playerState.hasJoined) return;
+
+      // If Host reset the game to a new sessionId, prompt player back to lobby cleanly
+      if (gameState.sessionId && playerState.sessionId && gameState.sessionId !== playerState.sessionId) {
+        playerState.sessionId = gameState.sessionId;
+        playerState.score = 0;
+        playerState.correctCount = 0;
+        playerState.streak = 0;
+        playerState.totalTime = 0;
+        playerState.lastAnsweredIndex = -1;
+        playerState.lastAnswerCorrect = false;
+        playerState.lastPointsEarned = 0;
+        playerState.renderedQuestionIndex = -1;
+        writePlayerDoc();
+      }
+
+      if (gameState.phase === 'lobby') {
+        clearInterval(playerTimerInterval);
+        showView('playerLobby');
+      } else if (gameState.phase === 'question') {
+        const qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, gameState.questionIndex || 0));
+        if (views.playerQuestion.classList.contains('hidden') || playerState.renderedQuestionIndex !== qIdx) {
+          playerState.renderedQuestionIndex = qIdx;
+          showView('playerQuestion');
+          loadPlayerQuestion(qIdx);
+        }
+      } else if (gameState.phase === 'reveal') {
+        clearInterval(playerTimerInterval);
+        const qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, gameState.questionIndex || 0));
+        // If player didn't answer before Host clicked Reveal, lock as missed
+        if (playerState.lastAnsweredIndex !== qIdx) {
+          playerState.lastAnsweredIndex = qIdx;
+          playerState.lastAnswerCorrect = false;
+          playerState.lastPointsEarned = 0;
+          playerState.streak = 0;
+          writePlayerDoc();
+        }
+        renderPlayerReveal(qIdx);
+        showView('playerReveal');
+      } else if (gameState.phase === 'finished') {
+        clearInterval(playerTimerInterval);
+        renderPlayerFinished();
+        showView('playerFinished');
+      }
+    }
+
+    // =========================================================================
+    // 10. HOST SCREEN RENDERER
+    // =========================================================================
     let qrRenderedUrl = '';
     function renderQRCode() {
       const url = window.location.href.split('#')[0];
@@ -2492,8 +2291,8 @@
         try {
           new QRCode(container, {
             text: url,
-            width: 200,
-            height: 200,
+            width: 210,
+            height: 210,
             colorDark: '#090d16',
             colorLight: '#ffffff',
             correctLevel: QRCode.CorrectLevel.M
@@ -2501,11 +2300,343 @@
           return;
         } catch {}
       }
-      container.innerHTML = `<div class="p-4 text-center text-slate-800"><div class="text-3xl mb-1">🔗</div><div class="text-xs font-bold">Share the link below!</div></div>`;
+      container.innerHTML = `<div class="p-4 text-center text-slate-800 font-bold text-xs">Share the join link below!</div>`;
+    }
+
+    function renderHostScreen() {
+      clearInterval(hostTimerInterval);
+
+      const pLobby = document.getElementById('host-panel-lobby');
+      const pQuestion = document.getElementById('host-panel-question');
+      const pReveal = document.getElementById('host-panel-reveal');
+      const pFinished = document.getElementById('host-panel-finished');
+      const badge = document.getElementById('host-phase-badge');
+      const sub = document.getElementById('host-phase-subtitle');
+
+      pLobby.classList.add('hidden');
+      pQuestion.classList.add('hidden');
+      pReveal.classList.add('hidden');
+      pFinished.classList.add('hidden');
+
+      const idx = Math.max(0, Math.min(QUESTIONS.length - 1, gameState.questionIndex || 0));
+      const q = QUESTIONS[idx];
+      const seg = SEGMENTS[q.segment];
+
+      if (gameState.phase === 'lobby') {
+        pLobby.classList.remove('hidden');
+        badge.textContent = '📺 HOST LOBBY';
+        sub.textContent = 'Project this screen on TV • Guests scan QR to join';
+        renderQRCode();
+        onPlayersListChanged();
+      } else if (gameState.phase === 'question') {
+        pQuestion.classList.remove('hidden');
+        badge.textContent = `🔴 LIVE QUESTION • Q ${idx + 1} / ${QUESTIONS.length}`;
+        sub.textContent = `${seg.name} (${seg.difficulty})`;
+
+        const segBadge = document.getElementById('host-q-seg-badge');
+        segBadge.textContent = `${seg.name} (${seg.difficulty})`;
+        segBadge.className = `rounded-xl border px-3.5 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wide ${seg.badgeClass}`;
+        document.getElementById('host-q-counter').textContent = `Q ${idx + 1} / ${QUESTIONS.length}`;
+        document.getElementById('host-q-category').textContent = q.category;
+
+        renderClueCards(document.getElementById('host-clues-container'), q.clues, true);
+
+        const blanksWrap = document.getElementById('host-q-blanks-wrap');
+        const optsGrid = document.getElementById('host-q-options-grid');
+        if (seg.mode === 'mcq') {
+          blanksWrap.classList.add('hidden');
+          optsGrid.classList.remove('hidden');
+          const letters = ['A', 'B', 'C', 'D'];
+          optsGrid.innerHTML = q.options.map((opt, i) => `
+            <div class="flex items-center gap-3 rounded-2xl border border-white/15 bg-slate-800/90 px-5 py-4 text-base sm:text-lg font-extrabold text-white">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-sm font-black text-amber-300">${letters[i]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </div>
+          `).join('');
+        } else {
+          optsGrid.classList.add('hidden');
+          blanksWrap.classList.remove('hidden');
+          renderWordBlanks(document.getElementById('host-word-blanks'), q.answer, true);
+        }
+
+        document.getElementById('host-prev-btn').disabled = idx === 0;
+        document.getElementById('host-skip-next-btn').textContent = idx === QUESTIONS.length - 1 ? '🏆 Finish' : '⏭️ Skip to Next Q';
+        onPlayersListChanged();
+
+        // Synced Host Timer
+        const totalMs = seg.timerSec * 1000;
+        const startTs = gameState.questionStartedAt || Date.now();
+        function tickHost() {
+          const leftMs = Math.max(0, totalMs - (Date.now() - startTs));
+          const pct = (leftMs / totalMs) * 100;
+          const secs = Math.ceil(leftMs / 1000);
+          const bar = document.getElementById('host-timer-bar');
+          const txt = document.getElementById('host-timer-text');
+          bar.style.width = `${pct}%`;
+          txt.textContent = `${secs}s`;
+          if (secs <= 7) {
+            bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-100';
+            txt.className = 'rounded-xl bg-rose-500/20 border border-rose-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-rose-300';
+          } else if (secs <= 14) {
+            bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-100';
+            txt.className = 'rounded-xl bg-amber-500/20 border border-amber-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-amber-300';
+          } else {
+            bar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-100';
+            txt.className = 'rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-emerald-300';
+          }
+          if (leftMs <= 0) clearInterval(hostTimerInterval);
+        }
+        tickHost();
+        hostTimerInterval = setInterval(tickHost, 100);
+      } else if (gameState.phase === 'reveal') {
+        pReveal.classList.remove('hidden');
+        badge.textContent = `✨ REVEAL & LEADERBOARD • Q ${idx + 1} / ${QUESTIONS.length}`;
+        sub.textContent = 'Live scores updated after this question!';
+
+        document.getElementById('host-reveal-q-label').textContent = `Question ${idx + 1} of ${QUESTIONS.length} — Correct Answer`;
+        document.getElementById('host-reveal-answer-text').textContent = q.answer;
+        document.getElementById('host-reveal-decode-text').textContent = q.decode;
+
+        // Celebratory Segment Complete Callout after Q6, Q12, Q18
+        const segCallout = document.getElementById('host-segment-callout');
+        if ((idx === 5 || idx === 11 || idx === 17) && SEGMENTS[q.segment + 1]) {
+          const nextSeg = SEGMENTS[q.segment + 1];
+          document.getElementById('host-segment-callout-text').textContent =
+            `🎉 Segment ${q.segment} Complete! Up Next: ${nextSeg.name} (${nextSeg.difficulty})`;
+          segCallout.classList.remove('hidden');
+          playLevelUpFanfare();
+        } else {
+          segCallout.classList.add('hidden');
+        }
+
+        const moveBtn = document.getElementById('host-move-next-btn');
+        if (idx >= QUESTIONS.length - 1) {
+          moveBtn.textContent = '🏆 Show Final Podium & Winners →';
+        } else {
+          moveBtn.textContent = `⏭️ Move to Question ${idx + 2} →`;
+        }
+
+        onPlayersListChanged();
+      } else if (gameState.phase === 'finished') {
+        pFinished.classList.remove('hidden');
+        badge.textContent = '🏆 FINAL PODIUM';
+        sub.textContent = 'Happy New Year 2027!';
+        onPlayersListChanged();
+        playLevelUpFanfare();
+        launchConfetti();
+      }
     }
 
     // =========================================================================
-    // 9. CELEBRATORY CONFETTI
+    // 11. PLAYER QUESTION, REVEAL & FINISHED LOGIC
+    // =========================================================================
+    function renderPlayerMCQ(q) {
+      const container = document.getElementById('player-options-container');
+      container.innerHTML = '';
+      container.classList.remove('hidden');
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-opt-btn flex items-center gap-3 rounded-2xl border border-white/15 bg-slate-800/85 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-white hover:border-amber-400/60 hover:bg-slate-700/90 active:scale-[0.98] transition';
+        btn.innerHTML = `
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-black text-amber-300">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener('click', () => submitPlayerAnswer(opt === q.answer, false));
+        container.appendChild(btn);
+      });
+    }
+
+    function loadPlayerQuestion(qIdx) {
+      clearInterval(playerTimerInterval);
+      const q = QUESTIONS[qIdx];
+      const seg = SEGMENTS[q.segment];
+
+      playerState.hintUsedThisQ = false;
+      playerState.mcqLifelineUsedThisQ = false;
+      playerState.answeredThisQ = (playerState.lastAnsweredIndex === qIdx);
+      playerState.questionStartTime = gameState.questionStartedAt || Date.now();
+
+      const segBadge = document.getElementById('hud-segment-badge');
+      segBadge.textContent = `${seg.name} (${seg.difficulty})`;
+      segBadge.className = `rounded-xl border px-3 py-1.5 text-xs font-black uppercase tracking-wide ${seg.badgeClass}`;
+      document.getElementById('hud-q-counter').textContent = `Q ${qIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('hud-category').textContent = q.category;
+      document.getElementById('hud-score').textContent = playerState.score.toLocaleString();
+
+      const streakBadge = document.getElementById('hud-streak-badge');
+      if (playerState.streak >= 2) {
+        streakBadge.textContent = `🔥 ${playerState.streak}`;
+        streakBadge.classList.remove('hidden');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('hint-text').textContent = q.hint;
+      document.getElementById('player-locked-banner').classList.toggle('hidden', !playerState.answeredThisQ);
+
+      renderClueCards(document.getElementById('player-clues-container'), q.clues, false);
+
+      const lifelinesBar = document.getElementById('lifelines-bar');
+      const typeArea = document.getElementById('type-solve-area');
+      const optsContainer = document.getElementById('player-options-container');
+      const promptLabel = document.getElementById('question-prompt-label');
+
+      if (playerState.answeredThisQ) {
+        lifelinesBar.classList.add('hidden');
+        typeArea.classList.add('hidden');
+        optsContainer.classList.add('hidden');
+      } else if (seg.mode === 'mcq') {
+        promptLabel.textContent = 'Warm-Up: Tap the right answer!';
+        lifelinesBar.classList.add('hidden');
+        typeArea.classList.add('hidden');
+        renderPlayerMCQ(q);
+      } else {
+        promptLabel.textContent = 'Type-to-Solve: Sound out the pictures!';
+        lifelinesBar.classList.remove('hidden');
+        document.getElementById('lifeline-hint-btn').disabled = false;
+        document.getElementById('lifeline-mcq-btn').disabled = false;
+        typeArea.classList.remove('hidden');
+        optsContainer.classList.add('hidden');
+        optsContainer.innerHTML = '';
+
+        renderWordBlanks(document.getElementById('player-word-blanks'), q.answer, false);
+        const input = document.getElementById('type-answer-input');
+        input.value = '';
+        input.disabled = false;
+        document.getElementById('type-submit-btn').disabled = false;
+        setTimeout(() => input.focus(), 60);
+      }
+
+      // Synced Player Timer
+      const totalMs = seg.timerSec * 1000;
+      const startTs = gameState.questionStartedAt || Date.now();
+      function tickPlayer() {
+        const leftMs = Math.max(0, totalMs - (Date.now() - startTs));
+        const pct = (leftMs / totalMs) * 100;
+        const secs = Math.ceil(leftMs / 1000);
+        const bar = document.getElementById('player-timer-bar');
+        const txt = document.getElementById('player-timer-text');
+        bar.style.width = `${pct}%`;
+        txt.textContent = `${secs}s`;
+        if (secs <= 7) {
+          bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-100';
+          txt.className = 'w-11 text-right text-sm font-extrabold tabular-nums text-rose-400';
+        } else if (secs <= 14) {
+          bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-100';
+          txt.className = 'w-11 text-right text-sm font-extrabold tabular-nums text-amber-400';
+        } else {
+          bar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-100';
+          txt.className = 'w-11 text-right text-sm font-extrabold tabular-nums text-emerald-400';
+        }
+
+        if (leftMs <= 0) {
+          clearInterval(playerTimerInterval);
+          if (!playerState.answeredThisQ) {
+            submitPlayerAnswer(false, true);
+          }
+        }
+      }
+      tickPlayer();
+      playerTimerInterval = setInterval(tickPlayer, 100);
+    }
+
+    async function submitPlayerAnswer(isCorrect, isTimeout) {
+      if (playerState.answeredThisQ) return;
+      playerState.answeredThisQ = true;
+      clearInterval(playerTimerInterval);
+
+      const qIdx = gameState.questionIndex || 0;
+      const q = QUESTIONS[qIdx];
+      const seg = SEGMENTS[q.segment];
+      const totalMs = seg.timerSec * 1000;
+      const elapsedMs = Math.min(totalMs, Math.max(0, Date.now() - playerState.questionStartTime));
+      const leftMs = Math.max(0, totalMs - elapsedMs);
+
+      playerState.totalTime += elapsedMs / 1000;
+      playerState.lastAnsweredIndex = qIdx;
+      playerState.lastAnswerCorrect = isCorrect;
+
+      let earned = 0;
+      if (isCorrect) {
+        playerState.correctCount++;
+        playerState.streak++;
+        const speedBonus = Math.round((leftMs / totalMs) * (seg.basePoints * 0.5));
+        let raw = seg.basePoints + speedBonus;
+        if (playerState.mcqLifelineUsedThisQ) raw = Math.round(raw * 0.5);
+        if (playerState.hintUsedThisQ) raw = Math.max(20, raw - 40);
+        earned = raw;
+        playerState.score += earned;
+        playCorrectSound();
+      } else {
+        playerState.streak = 0;
+        playWrongSound();
+      }
+      playerState.lastPointsEarned = earned;
+
+      // Lock UI immediately
+      document.getElementById('hud-score').textContent = playerState.score.toLocaleString();
+      document.getElementById('lifelines-bar').classList.add('hidden');
+      document.getElementById('type-solve-area').classList.add('hidden');
+      document.getElementById('player-options-container').classList.add('hidden');
+      const lockedBanner = document.getElementById('player-locked-banner');
+      lockedBanner.classList.remove('hidden');
+      if (isTimeout) {
+        lockedBanner.innerHTML = `
+          <div class="text-lg font-extrabold text-amber-300">⏱️ Time's Up!</div>
+          <p class="mt-1 text-xs sm:text-sm text-slate-200">Watch the Big Screen for the Reveal &amp; Live Leaderboard 👀</p>
+        `;
+      } else {
+        lockedBanner.innerHTML = `
+          <div class="text-lg font-extrabold text-amber-300">✅ Answer Locked!</div>
+          <p class="mt-1 text-xs sm:text-sm text-slate-200">Watch the Big Screen for the Reveal &amp; Live Leaderboard 👀</p>
+        `;
+      }
+
+      // Immediately write updated score & answer status to Firestore
+      await writePlayerDoc();
+    }
+
+    function renderPlayerReveal(qIdx) {
+      const q = QUESTIONS[qIdx];
+      const statusEl = document.getElementById('player-reveal-status');
+      const ptsEl = document.getElementById('player-reveal-points');
+      const card = document.getElementById('player-reveal-result-card');
+
+      if (playerState.lastAnswerCorrect) {
+        card.className = 'glass-card rounded-3xl p-6 text-center border border-emerald-400/40 bg-emerald-950/30';
+        statusEl.textContent = '✅ Spot On! You Nailed It!';
+        statusEl.className = 'text-xl sm:text-2xl font-black text-emerald-300';
+        ptsEl.textContent = `+${playerState.lastPointsEarned} pts`;
+        ptsEl.className = 'mt-1 inline-block rounded-xl bg-emerald-500/20 px-4 py-1 text-sm font-black text-emerald-300';
+      } else {
+        card.className = 'glass-card rounded-3xl p-6 text-center border border-rose-400/35 bg-rose-950/25';
+        statusEl.textContent = '❌ Tough One! Better Luck Next Q!';
+        statusEl.className = 'text-xl sm:text-2xl font-black text-rose-300';
+        ptsEl.textContent = '+0 pts';
+        ptsEl.className = 'mt-1 inline-block rounded-xl bg-white/10 px-4 py-1 text-sm font-black text-slate-300';
+      }
+
+      document.getElementById('player-reveal-answer').textContent = q.answer;
+      document.getElementById('player-reveal-decode').textContent = q.decode;
+      document.getElementById('player-reveal-total-score').textContent = playerState.score.toLocaleString();
+      onPlayersListChanged();
+    }
+
+    function renderPlayerFinished() {
+      playLevelUpFanfare();
+      launchConfetti();
+      const acc = Math.round((playerState.correctCount / QUESTIONS.length) * 100);
+      document.getElementById('fin-player-name').textContent = playerState.name;
+      document.getElementById('fin-score').textContent = playerState.score.toLocaleString();
+      document.getElementById('fin-accuracy').textContent = `${acc}%`;
+      onPlayersListChanged();
+    }
+
+    // =========================================================================
+    // 12. CELEBRATORY CONFETTI
     // =========================================================================
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
@@ -2514,7 +2645,7 @@
       canvas.height = window.innerHeight;
 
       const colors = ['#fbbf24', '#f59e0b', '#34d399', '#38bdf8', '#a78bfa', '#fb7185'];
-      const particles = Array.from({ length: 100 }, () => ({
+      const particles = Array.from({ length: 110 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * -canvas.height * 0.4,
         w: 6 + Math.random() * 6,
@@ -2541,14 +2672,14 @@
           ctx.restore();
         });
         frames++;
-        if (frames < 150) requestAnimationFrame(animate);
+        if (frames < 160) requestAnimationFrame(animate);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(animate);
     }
 
     // =========================================================================
-    // 10. EVENT LISTENERS
+    // 13. EVENT LISTENERS
     // =========================================================================
     // Age Group Selector
     document.querySelectorAll('.age-btn').forEach((btn) => {
@@ -2563,104 +2694,96 @@
       });
     });
 
-    // Join Form
-    document.getElementById('join-form').addEventListener('submit', (e) => {
+    // Player Join Form
+    document.getElementById('join-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('player-name').value;
-      const flat = document.getElementById('player-flat').value;
-      if (!name.trim()) return;
-      startQuiz(name, flat, selectedAgeGroup);
+      const name = document.getElementById('player-name').value.trim();
+      const flat = document.getElementById('player-flat').value.trim();
+      if (!name) return;
+
+      playerState.playerId = currentUser?.uid || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      playerState.hasJoined = true;
+      playerState.sessionId = gameState.sessionId || 'init';
+      playerState.name = name;
+      playerState.flat = flat;
+      playerState.ageGroup = selectedAgeGroup;
+      playerState.score = 0;
+      playerState.correctCount = 0;
+      playerState.streak = 0;
+      playerState.totalTime = 0;
+      playerState.lastAnsweredIndex = -1;
+      playerState.lastAnswerCorrect = false;
+      playerState.lastPointsEarned = 0;
+      playerState.renderedQuestionIndex = -1;
+
+      document.getElementById('lobby-player-name').textContent = name;
+      document.getElementById('lobby-player-meta').textContent = `Flat: ${flat || 'Guest'} • ${selectedAgeGroup}`;
+
+      await writePlayerDoc();
+      onGameStateChanged();
     });
 
-    // Type-to-Solve Form
+    // Player Type-to-Solve Submit
     document.getElementById('type-answer-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      handleTypedAnswer();
+      if (playerState.answeredThisQ) return;
+      const val = document.getElementById('type-answer-input').value.trim();
+      if (!val) return;
+      const q = QUESTIONS[gameState.questionIndex || 0];
+      submitPlayerAnswer(isAnswerMatch(val, q), false);
     });
 
-    // Lifeline 1: Wordplay Hint (-40 pts)
+    // Player Lifelines
     document.getElementById('lifeline-hint-btn').addEventListener('click', () => {
-      if (state.hintUsedThisQ || state.answeredThisQ) return;
-      state.hintUsedThisQ = true;
+      if (playerState.hintUsedThisQ || playerState.answeredThisQ) return;
+      playerState.hintUsedThisQ = true;
       document.getElementById('lifeline-hint-btn').disabled = true;
       document.getElementById('hint-box').classList.remove('hidden');
     });
 
-    // Lifeline 2: Show 4 Choices (-50% pts)
     document.getElementById('lifeline-mcq-btn').addEventListener('click', () => {
-      if (state.mcqLifelineUsedThisQ || state.answeredThisQ) return;
-      state.mcqLifelineUsedThisQ = true;
+      if (playerState.mcqLifelineUsedThisQ || playerState.answeredThisQ) return;
+      playerState.mcqLifelineUsedThisQ = true;
       document.getElementById('lifeline-mcq-btn').disabled = true;
       document.getElementById('type-solve-area').classList.add('hidden');
-      renderMCQButtons(QUESTIONS[state.currentIndex]);
+      renderPlayerMCQ(QUESTIONS[gameState.questionIndex || 0]);
       showToast('4 Choices unlocked! (50% points for this question)', 'info');
     });
 
-    // Next Question / Segment Transition
-    document.getElementById('next-q-btn').addEventListener('click', () => {
-      const currentQ = QUESTIONS[state.currentIndex];
-      const isLastQuestion = state.currentIndex === QUESTIONS.length - 1;
-      const isEndOfSegment = (state.currentIndex + 1) % 6 === 0;
-
-      if (isLastQuestion) {
-        finishQuiz();
-      } else if (isEndOfSegment) {
-        showSegmentCompleteScreen(currentQ.segment);
-      } else {
-        state.currentIndex++;
-        loadQuestion();
-      }
-    });
-
-    // Start Next Segment from Interstitial
-    document.getElementById('start-next-seg-btn').addEventListener('click', () => {
-      state.segmentCorrectCount = 0;
-      state.currentIndex++;
-      showView('quiz');
-      loadQuestion();
-    });
-
-    // Navigation & Utility Buttons
-    document.getElementById('play-again-btn').addEventListener('click', () => showView('landing'));
-    document.getElementById('results-host-btn').addEventListener('click', () => showView('host'));
-    document.getElementById('host-back-play-btn').addEventListener('click', () => showView('landing'));
-    document.getElementById('nav-home-btn').addEventListener('click', () => {
-      clearInterval(state.timerInterval);
-      showView('landing');
-    });
-    document.getElementById('host-screen-btn').addEventListener('click', () => {
-      const isHostVisible = !views.host.classList.contains('hidden');
-      clearInterval(state.timerInterval);
-      showView(isHostVisible ? 'landing' : 'host');
-    });
-
+    // Sound Toggle
     document.getElementById('sound-toggle-btn').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
       document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Muted';
     });
 
-    document.getElementById('copy-link-btn').addEventListener('click', () => {
-      const url = window.location.href.split('#')[0];
-      const tempInput = document.createElement('input');
-      tempInput.value = url;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('Join link copied! Share it on your apartment WhatsApp group.', 'success');
-      } catch {
-        showToast('Copy failed — please copy the URL manually.', 'error');
-      }
-      document.body.removeChild(tempInput);
+    // Top Nav: Brand Home
+    document.getElementById('nav-home-btn').addEventListener('click', () => {
+      isHostMode = false;
+      clearInterval(hostTimerInterval);
+      if (playerState.hasJoined) onGameStateChanged();
+      else showView('landing');
     });
 
-    // Host Reset PIN Modal
+    // Top Nav: Host Control Button -> Opens PIN Modal (2027)
     const pinModal = document.getElementById('pin-modal');
     const pinInput = document.getElementById('pin-input');
     const pinError = document.getElementById('pin-error');
 
-    document.getElementById('reset-lb-btn').addEventListener('click', () => {
+    document.getElementById('host-control-btn').addEventListener('click', () => {
+      if (isHostMode) {
+        isHostMode = false;
+        clearInterval(hostTimerInterval);
+        if (playerState.hasJoined) onGameStateChanged();
+        else showView('landing');
+        return;
+      }
+      if (hostUnlocked) {
+        isHostMode = true;
+        showView('host');
+        renderHostScreen();
+        return;
+      }
       pinInput.value = '';
       pinError.classList.add('hidden');
       pinModal.classList.remove('hidden');
@@ -2673,18 +2796,111 @@
       pinModal.classList.remove('flex');
     });
 
-    document.getElementById('pin-confirm-btn').addEventListener('click', async () => {
+    function verifyPin() {
       if (pinInput.value.trim() === HOST_PIN) {
         pinModal.classList.add('hidden');
         pinModal.classList.remove('flex');
-        await clearAllScores();
+        hostUnlocked = true;
+        isHostMode = true;
+        showView('host');
+        renderHostScreen();
+        showToast('Host Control Unlocked!', 'success');
       } else {
         pinError.classList.remove('hidden');
       }
+    }
+
+    document.getElementById('pin-confirm-btn').addEventListener('click', verifyPin);
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPin();
     });
 
+    document.getElementById('host-exit-btn').addEventListener('click', () => {
+      isHostMode = false;
+      clearInterval(hostTimerInterval);
+      if (playerState.hasJoined) onGameStateChanged();
+      else showView('landing');
+    });
+
+    // Host Phase Controls
+    document.getElementById('host-start-game-btn').addEventListener('click', () => {
+      writeGameState({
+        phase: 'question',
+        questionIndex: 0,
+        questionStartedAt: Date.now(),
+        sessionId: gameState.sessionId || ('sess_' + Date.now())
+      });
+    });
+
+    document.getElementById('host-prev-btn').addEventListener('click', () => {
+      const prev = Math.max(0, (gameState.questionIndex || 0) - 1);
+      writeGameState({
+        phase: 'question',
+        questionIndex: prev,
+        questionStartedAt: Date.now()
+      });
+    });
+
+    document.getElementById('host-reveal-btn').addEventListener('click', () => {
+      writeGameState({ phase: 'reveal' });
+    });
+
+    function hostAdvanceNext() {
+      const next = (gameState.questionIndex || 0) + 1;
+      if (next >= QUESTIONS.length) {
+        writeGameState({ phase: 'finished' });
+      } else {
+        writeGameState({
+          phase: 'question',
+          questionIndex: next,
+          questionStartedAt: Date.now()
+        });
+      }
+    }
+
+    document.getElementById('host-skip-next-btn').addEventListener('click', hostAdvanceNext);
+    document.getElementById('host-move-next-btn').addEventListener('click', hostAdvanceNext);
+
+    // Copy Join Link
+    document.getElementById('copy-link-btn').addEventListener('click', () => {
+      const url = window.location.href.split('#')[0];
+      const temp = document.createElement('input');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Join link copied! Share it on your apartment WhatsApp group.', 'success');
+      } catch {
+        showToast('Please copy the link manually.', 'error');
+      }
+      document.body.removeChild(temp);
+    });
+
+    // Reset Game Modal
+    const resetModal = document.getElementById('reset-modal');
+    function openResetModal() {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    }
+    document.getElementById('host-top-reset-btn').addEventListener('click', openResetModal);
+    document.getElementById('lobby-reset-btn').addEventListener('click', openResetModal);
+    document.getElementById('host-final-reset-btn').addEventListener('click', openResetModal);
+
+    document.getElementById('reset-cancel-btn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+
+    document.getElementById('reset-confirm-btn').addEventListener('click', async () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      await resetEntireGame();
+    });
+
+    // Boot
     window.addEventListener('load', () => {
-      initStorage();
+      initFirebase();
     });
   </script>
 </body>
