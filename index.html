@@ -170,11 +170,11 @@
     ⚠️ Firebase Cloud Sync unavailable — running in Local Demo Mode. Host controls still work for previewing!
   </div>
 
-  <!-- Host PIN Modal (No browser prompt/alert) -->
+  <!-- Host PIN Modal -->
   <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-sm rounded-2xl p-6 animate-pop">
-      <h3 id="pin-modal-title" class="text-lg font-bold text-white mb-1">Host Control Access</h3>
-      <p id="pin-modal-desc" class="text-sm text-slate-400 mb-4">Enter the Host PIN (<span class="text-amber-400 font-semibold">2027</span>) to open the Host Control Screen.</p>
+      <h3 class="text-lg font-bold text-white mb-1">Host Control Access</h3>
+      <p class="text-sm text-slate-400 mb-4">Enter the Host PIN (<span class="text-amber-400 font-semibold">2027</span>) to open the Host Control Screen.</p>
       <input
         id="pin-input"
         type="password"
@@ -336,22 +336,22 @@
             <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-2.5">
               <div class="text-[11px] font-black uppercase text-emerald-400">Seg 1 • Easy</div>
               <div class="text-xs font-bold text-white mt-0.5">Warm-Up</div>
-              <div class="text-[10px] text-slate-400">4 Choices • 100pts</div>
+              <div class="text-[10px] text-slate-400">100pts • 25s</div>
             </div>
             <div class="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-2.5">
               <div class="text-[11px] font-black uppercase text-cyan-400">Seg 2 • Med</div>
               <div class="text-xs font-bold text-white mt-0.5">Clever</div>
-              <div class="text-[10px] text-slate-400">Type-Solve • 150pts</div>
+              <div class="text-[10px] text-slate-400">150pts • 35s</div>
             </div>
             <div class="rounded-2xl border border-purple-500/25 bg-purple-500/10 p-2.5">
               <div class="text-[11px] font-black uppercase text-purple-400">Seg 3 • Hard</div>
               <div class="text-xs font-bold text-white mt-0.5">Cryptic</div>
-              <div class="text-[10px] text-slate-400">Tanglish • 200pts</div>
+              <div class="text-[10px] text-slate-400">200pts • 40s</div>
             </div>
             <div class="rounded-2xl border border-amber-500/35 bg-gradient-to-b from-amber-500/15 to-rose-500/15 p-2.5">
               <div class="text-[11px] font-black uppercase text-amber-400">Seg 4 • Boss</div>
               <div class="text-xs font-bold text-white mt-0.5">Expert</div>
-              <div class="text-[10px] text-slate-400">Master • 300pts</div>
+              <div class="text-[10px] text-slate-400">300pts • 45s</div>
             </div>
           </div>
         </div>
@@ -452,15 +452,15 @@
             </span>
           </div>
 
-          <!-- Host-Activated Hint Box -->
-          <div id="hint-box" class="mb-4 hidden rounded-2xl border border-sky-400/40 bg-sky-500/15 px-4 py-3 text-xs sm:text-sm text-sky-100 animate-pop">
-            <strong class="text-sky-300">💡 Host Hint:</strong> <span id="hint-text"></span>
-          </div>
-
           <!-- Visual Clue Cards Container -->
           <div id="player-clues-container" class="my-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3"></div>
 
-          <!-- TYPE-TO-SOLVE AREA (Default for all questions) -->
+          <!-- Host-Activated Hint Box (Participant Screen) -->
+          <div id="player-hint-box" class="my-4 hidden rounded-2xl border border-sky-400/50 bg-sky-500/15 px-4 py-3 text-sm sm:text-base text-sky-100 animate-pop">
+            <strong class="text-sky-300 font-black">💡 Host Hint:</strong> <span id="player-hint-text" class="font-semibold"></span>
+          </div>
+
+          <!-- TYPE-TO-SOLVE AREA (Default for every question) -->
           <div id="type-solve-area" class="mt-5 space-y-4">
             <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5 text-center">
               <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
@@ -489,15 +489,10 @@
             </form>
           </div>
 
-          <!-- HOST-ACTIVATED 4 MULTIPLE CHOICE OPTIONS -->
-          <div id="player-options-wrap" class="hidden mt-5 animate-pop">
-            <div class="mb-2 text-center text-xs font-bold uppercase tracking-wider text-purple-300">
-              🎯 Host Unlocked 4 Choices — Tap an Option!
-            </div>
-            <div id="player-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
+          <!-- HOST-ACTIVATED 4 MULTIPLE CHOICE OPTIONS (Participant Screen) -->
+          <div id="player-options-container" class="hidden mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pop"></div>
 
-          <!-- Locked State (Shown after submitting while waiting for Host Reveal) -->
+          <!-- Locked State (Shown after submitting or time up while waiting for Host Reveal) -->
           <div id="player-locked-banner" class="mt-5 hidden rounded-2xl border border-amber-400/35 bg-amber-500/15 p-5 text-center animate-pop">
             <div class="text-lg font-extrabold text-amber-300">✅ Answer Locked In!</div>
             <p class="mt-1 text-xs sm:text-sm text-slate-200">
@@ -513,7 +508,6 @@
     ========================================================== -->
     <section id="view-player-reveal" class="hidden animate-pop">
       <div class="mx-auto max-w-2xl space-y-5">
-        <!-- Result Card -->
         <div id="player-reveal-result-card" class="glass-card rounded-3xl p-6 text-center">
           <div id="player-reveal-status" class="text-xl sm:text-2xl font-black"></div>
           <div id="player-reveal-points" class="mt-1 inline-block rounded-xl bg-black/30 px-4 py-1 text-sm font-black"></div>
@@ -558,9 +552,9 @@
     </section>
 
     <!-- =========================================================
-         VIEW 5: PLAYER FINAL RESULTS (phase === 'finished')
+         VIEW 5: PLAYER FINAL RESULTS (phase === 'final')
     ========================================================== -->
-    <section id="view-player-finished" class="hidden animate-pop">
+    <section id="view-player-final" class="hidden animate-pop">
       <div class="mx-auto max-w-3xl space-y-6">
         <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
           <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-3xl shadow-lg shadow-amber-500/25 mb-3">
@@ -634,9 +628,8 @@
         </div>
       </div>
 
-      <!-- HOST PHASE 1: LOBBY (QR + JOINED PLAYERS + HUGE START BUTTON) -->
+      <!-- HOST PHASE 1: LOBBY -->
       <div id="host-panel-lobby" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Big Scannable QR Code -->
         <div class="lg:col-span-5">
           <div class="glass-card rounded-3xl p-6 text-center">
             <span class="inline-block rounded-full bg-amber-400/15 border border-amber-400/30 px-3 py-1 text-xs font-bold text-amber-300 mb-3">
@@ -676,7 +669,6 @@
           </div>
         </div>
 
-        <!-- Right: Live Joined Players + Huge Start Button -->
         <div class="lg:col-span-7 flex flex-col gap-5">
           <div class="glass-card rounded-3xl p-5 sm:p-7 flex-1 flex flex-col">
             <div class="mb-4 flex items-center justify-between">
@@ -743,32 +735,28 @@
           <!-- LARGE Authentic SVG Clue Cards -->
           <div id="host-clues-container" class="my-6 flex flex-wrap items-center justify-center gap-3 sm:gap-5"></div>
 
-          <!-- Host-Activated Hint Banner on Big Screen -->
-          <div id="host-hint-box" class="hidden my-4 mx-auto max-w-2xl rounded-2xl border border-sky-400/45 bg-sky-500/15 px-5 py-3.5 text-center text-sm sm:text-lg font-semibold text-sky-100 animate-pop">
-            <span class="font-black text-sky-300">💡 HINT:</span> <span id="host-hint-text"></span>
+          <!-- PROMINENT HOST HINT BOX (Directly below clue cards) -->
+          <div id="host-hint-box" class="hidden my-5 mx-auto max-w-3xl rounded-2xl border-2 border-sky-400/60 bg-sky-500/20 px-6 py-4 text-center shadow-lg shadow-sky-500/15 animate-pop">
+            <div class="text-xs font-black uppercase tracking-widest text-sky-300 mb-1">💡 Wordplay Hint Active</div>
+            <div id="host-hint-text" class="text-lg sm:text-2xl font-extrabold text-sky-100"></div>
           </div>
 
-          <!-- Hangman Word Blanks (Always shown on Big Screen) -->
+          <!-- HOST 4-OPTIONS 2x2 GRID (Directly below hint box) -->
+          <div id="host-options-grid" class="hidden my-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-3xl mx-auto animate-pop"></div>
+
+          <!-- Hangman Word Blanks -->
           <div id="host-q-blanks-wrap" class="mt-5 rounded-2xl bg-slate-900/75 border border-white/10 p-5 text-center">
             <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
               Type-to-Solve on Your Phone • Answer Length
             </div>
             <div id="host-word-blanks" class="flex flex-wrap items-center justify-center gap-y-2.5 gap-x-6"></div>
           </div>
-
-          <!-- Host-Activated 4 Options Grid on Big Screen -->
-          <div id="host-q-options-wrap" class="hidden mt-6 animate-pop">
-            <div class="mb-2.5 text-center text-xs font-black uppercase tracking-widest text-purple-300">
-              🎯 4 Options Unlocked for Everyone
-            </div>
-            <div id="host-q-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-3xl mx-auto"></div>
-          </div>
         </div>
 
-        <!-- HOST CROWD-HELP CONTROLS BAR (Hint, 4 Options, +15s) -->
+        <!-- HOST CROWD-HELP CONTROLS BAR -->
         <div class="glass-card rounded-2xl p-4 border border-sky-400/25">
           <div class="mb-2.5 text-[11px] font-black uppercase tracking-widest text-slate-400">
-            🎛️ Crowd-Help Controls (Syncs Instantly to All Phones)
+            🎛️ Crowd-Help Controls (Syncs Instantly to TV &amp; All Phones)
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <button
@@ -820,14 +808,13 @@
             type="button"
             class="rounded-xl border border-white/15 bg-slate-800 hover:bg-slate-700 px-5 py-3.5 text-sm sm:text-base font-bold text-white transition"
           >
-            ⏭️ Next Q
+            ⏭️ Skip to Next Q
           </button>
         </div>
       </div>
 
-      <!-- HOST PHASE 3: REVEAL & LIVE LEADERBOARD AFTER EVERY QUESTION -->
+      <!-- HOST PHASE 3: REVEAL & LIVE LEADERBOARD -->
       <div id="host-panel-reveal" class="hidden space-y-5">
-        <!-- Correct Answer & Decode Banner -->
         <div class="glass-card rounded-3xl p-6 text-center border border-emerald-400/40 bg-emerald-950/35">
           <div id="host-reveal-q-label" class="text-xs font-black uppercase tracking-widest text-emerald-400">
             Question 1 — Correct Answer
@@ -845,7 +832,6 @@
           </div>
         </div>
 
-        <!-- HUGE PROMINENT HOST NEXT BUTTON -->
         <button
           id="host-move-next-btn"
           type="button"
@@ -854,7 +840,6 @@
           ⏭️ Move to Question 2 →
         </button>
 
-        <!-- LIVE TOP 3 PODIUM + FULL LIVE LEADERBOARD -->
         <div class="glass-card rounded-3xl p-5 sm:p-7">
           <div class="mb-5 flex items-center justify-between">
             <div>
@@ -868,16 +853,13 @@
             </span>
           </div>
 
-          <!-- Top 3 Podium -->
           <div id="host-reveal-podium" class="mb-6 grid grid-cols-3 items-end gap-2 sm:gap-4 pt-2 max-w-2xl mx-auto"></div>
-
-          <!-- Full Ranked List -->
           <div id="host-reveal-leaderboard" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
         </div>
       </div>
 
       <!-- HOST PHASE 4: FINAL PODIUM & WINNERS -->
-      <div id="host-panel-finished" class="hidden space-y-6">
+      <div id="host-panel-final" class="hidden space-y-6">
         <div class="glass-card rounded-3xl p-6 sm:p-8 text-center border border-amber-400/45 bg-amber-950/25">
           <div class="text-5xl mb-2">🏆🎉</div>
           <h2 class="font-display text-3xl sm:text-5xl font-black text-white">
@@ -887,7 +869,6 @@
             Final Apartment Champions — Congratulations to all our winners!
           </p>
 
-          <!-- Final Top 3 Podium -->
           <div id="host-final-podium" class="mt-8 mb-4 grid grid-cols-3 items-end gap-2 sm:gap-4 max-w-2xl mx-auto"></div>
 
           <button
@@ -914,12 +895,13 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
     // 1. CONFIGURATION & HARDCODED FIREBASE CONFIG
     // =========================================================================
     const HOST_PIN = "2027";
+    const LOCAL_STORAGE_KEY = "nye_2027_connexions_v4";
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'nye-2027-connexions';
     const GITHUB_FIREBASE_CONFIG = {
       apiKey: "AIzaSyD4w3_O5KrBYMgpHNCK6DnItxP43YMaeKo",
@@ -937,7 +919,6 @@
       1: {
         name: "Segment 1: Warm-Up",
         difficulty: "Easy",
-        mode: "mcq",
         timerSec: 25,
         basePoints: 100,
         badgeClass: "border-emerald-400/40 bg-emerald-500/15 text-emerald-300 seg-glow-1"
@@ -945,7 +926,6 @@
       2: {
         name: "Segment 2: Clever Connections",
         difficulty: "Medium",
-        mode: "type",
         timerSec: 35,
         basePoints: 150,
         badgeClass: "border-cyan-400/40 bg-cyan-500/15 text-cyan-300 seg-glow-2"
@@ -953,7 +933,6 @@
       3: {
         name: "Segment 3: Cryptic Connexions",
         difficulty: "Hard",
-        mode: "type",
         timerSec: 40,
         basePoints: 200,
         badgeClass: "border-purple-400/40 bg-purple-500/15 text-purple-300 seg-glow-3"
@@ -961,7 +940,6 @@
       4: {
         name: "Segment 4: The Boss Round",
         difficulty: "Expert",
-        mode: "type",
         timerSec: 45,
         basePoints: 300,
         badgeClass: "border-amber-400/50 bg-amber-500/20 text-amber-300 seg-glow-4"
@@ -1505,7 +1483,7 @@
     // 4. ALL 24 QUESTIONS (4 SEGMENTS x 6 QUESTIONS)
     // =========================================================================
     const QUESTIONS = [
-      // SEGMENT 1: WARM-UP (EASY - MCQ)
+      // SEGMENT 1: WARM-UP
       {
         segment: 1, category: "Kids & Movies",
         clues: [{ art: "spider", tag: "", imageUrl: "" }, { art: "man_cape", tag: "", imageUrl: "" }],
@@ -1555,7 +1533,7 @@
         decode: "Goat + Champion Crown = GOAT!"
       },
 
-      // SEGMENT 2: CLEVER CONNECTIONS (MEDIUM - TYPE-TO-SOLVE)
+      // SEGMENT 2: CLEVER CONNECTIONS
       {
         segment: 2, category: "Tamil Cinema",
         clues: [{ art: "eraser_rubber", tag: "", imageUrl: "" }, { art: "stumper_ball", tag: "", imageUrl: "" }],
@@ -1605,7 +1583,7 @@
         decode: "Sooriyan + Flight + Praise = Soorarai Pottru!"
       },
 
-      // SEGMENT 3: CRYPTIC CONNEXIONS (HARD - TYPE-TO-SOLVE)
+      // SEGMENT 3: CRYPTIC CONNEXIONS
       {
         segment: 3, category: "Tamil Cinema",
         clues: [{ art: "indian_dog", tag: "", imageUrl: "" }, { art: "revolver_gun", tag: "", imageUrl: "" }],
@@ -1655,7 +1633,7 @@
         decode: "Iron Box + Man = Iron Man!"
       },
 
-      // SEGMENT 4: THE BOSS ROUND (EXPERT - TYPE-TO-SOLVE)
+      // SEGMENT 4: THE BOSS ROUND
       {
         segment: 4, category: "Chennai Landmark",
         clues: [{ art: "peacock_mayil", tag: "", imageUrl: "" }, { art: "letter_a", tag: "", imageUrl: "" }, { art: "brass_chembu_pour", tag: "", imageUrl: "" }],
@@ -1800,46 +1778,50 @@
     let isHostMode = false;
     let hostUnlocked = false;
 
-    let gameState = {
-      phase: 'lobby', // 'lobby' | 'question' | 'reveal' | 'finished'
-      questionIndex: 0,
-      questionStartedAt: 0,
-      timerDurationSec: 25,
+    // Live synced state document fields
+    let liveState = {
+      phase: 'lobby', // 'lobby' | 'question' | 'reveal' | 'final'
+      currentIndex: 0,
       showHint: false,
       showOptions: false,
-      updatedAt: 0,
-      sessionId: 'init'
+      questionEndTime: 0,
+      gameId: 'init'
     };
 
     let playersList = [];
     let selectedAgeGroup = 'Adult';
 
+    // Track mounted question key separately from live overlay flags!
+    let hostLastMountedKey = '';
+    let playerLastMountedKey = '';
+    let playerPrevShowHint = false;
+    let playerPrevShowOptions = false;
+    let playerOptionsRenderedKey = '';
+
     let playerState = {
       playerId: '',
       hasJoined: false,
-      sessionId: '',
+      gameId: '',
       name: '',
       flat: '',
       ageGroup: 'Adult',
       score: 0,
       correctCount: 0,
       streak: 0,
-      totalTime: 0,
+      totalTimeSpent: 0,
       lastAnsweredIndex: -1,
       lastAnswerCorrect: false,
-      lastPointsEarned: 0,
-      renderedQuestionIndex: -1,
-      renderedShowHint: false,
-      renderedShowOptions: false,
-      answeredThisQ: false,
-      questionStartTime: 0
+      lastRoundPoints: 0,
+      hasAnsweredThisQ: false,
+      timedOutThisQ: false,
+      questionMountedAt: 0
     };
 
     let playerTimerInterval = null;
     let hostTimerInterval = null;
 
-    function getGameStateRef() {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'liveGame', 'current');
+    function getStateDocRef() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'game', 'liveState');
     }
 
     function getPlayersColRef() {
@@ -1850,20 +1832,29 @@
       return doc(db, 'artifacts', appId, 'public', 'data', 'players', pid);
     }
 
-    function getPlayersColRef() {
-      return collection(db, 'nye2027_connexions', 'game_state', 'players');
-    }
-
-    function getPlayerDocRef(pid) {
-      return doc(db, 'nye2027_connexions', 'game_state', 'players', pid);
-    }
-
     function setSyncStatus(text, isOnline) {
       const pill = document.getElementById('sync-status-pill');
       if (pill) {
         pill.innerHTML = `<span class="h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${text}`;
       }
       document.getElementById('offline-banner').classList.toggle('hidden', isOnline);
+    }
+
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({ liveState, playersList }));
+      } catch {}
+    }
+
+    function loadLocalFallback() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.liveState) liveState = { ...liveState, ...parsed.liveState };
+          if (Array.isArray(parsed.playersList)) playersList = sortPlayers(parsed.playersList);
+        }
+      } catch {}
     }
 
     async function initFirebase() {
@@ -1889,40 +1880,38 @@
         useFirebase = true;
         setSyncStatus('Live Cloud Sync Connected', true);
 
-        // Subscribe to live game_state
+        // Subscribe to liveState
         onSnapshot(
-          getGameStateRef(),
+          getStateDocRef(),
           (snap) => {
             if (snap.exists()) {
-              gameState = { ...gameState, ...snap.data() };
+              liveState = { ...liveState, ...snap.data() };
             } else {
-              gameState = {
+              liveState = {
                 phase: 'lobby',
-                questionIndex: 0,
-                questionStartedAt: 0,
-                timerDurationSec: 25,
+                currentIndex: 0,
                 showHint: false,
                 showOptions: false,
-                updatedAt: 0,
-                sessionId: 'init'
+                questionEndTime: 0,
+                gameId: 'init'
               };
             }
-            onGameStateChanged();
+            onLiveStateUpdated();
           },
           (err) => {
-            console.error('game_state listener error:', err);
+            console.error('liveState listener error:', err);
             showToast('Lost connection to live game state.', 'error');
           }
         );
 
-        // Subscribe to live players collection
+        // Subscribe to players collection
         onSnapshot(
           getPlayersColRef(),
           (snap) => {
             const list = [];
             snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
             playersList = sortPlayers(list);
-            onPlayersListChanged();
+            onPlayersListUpdated();
           },
           (err) => {
             console.error('players listener error:', err);
@@ -1930,55 +1919,42 @@
         );
         return;
       } catch (err) {
-        console.warn('Firebase init failed, entering Local Demo Mode:', err);
+        console.warn('Firebase init failed, using localStorage fallback:', err);
       }
 
       useFirebase = false;
       setSyncStatus('Local Demo Mode (Firebase Offline)', false);
-      onGameStateChanged();
-      onPlayersListChanged();
+      loadLocalFallback();
+      onLiveStateUpdated();
+      onPlayersListUpdated();
     }
 
     function sortPlayers(list) {
       return [...list].sort((a, b) => {
         if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
-        return (a.totalTime || 9999) - (b.totalTime || 9999);
+        return (a.totalTimeSpent || 9999) - (b.totalTimeSpent || 9999);
       });
     }
 
-    async function writeGameState(patch) {
-      const next = { ...gameState, ...patch, updatedAt: Date.now() };
-      gameState = next;
-      if (useFirebase && currentUser) {
-        try {
-          await setDoc(getGameStateRef(), next, { merge: true });
-          return;
-        } catch (err) {
-          console.error('Failed to write game_state:', err);
-          showToast('Error syncing host action to cloud.', 'error');
-        }
-      }
-      onGameStateChanged();
-    }
+    // Optimistic state update + Firestore merge write
+    async function pushLiveStatePatch(patch) {
+      liveState = { ...liveState, ...patch };
+      // Immediate optimistic UI update (zero lag on Host screen)
+      onLiveStateUpdated();
 
-    async function patchGameState(patch) {
-      const stamped = { ...patch, updatedAt: Date.now() };
-      gameState = { ...gameState, ...stamped };
       if (useFirebase && currentUser) {
         try {
-          await updateDoc(getGameStateRef(), stamped);
-          return;
+          await setDoc(getStateDocRef(), patch, { merge: true });
+          return true;
         } catch (err) {
-          // Fallback to setDoc if doc doesn't exist yet
-          try {
-            await setDoc(getGameStateRef(), gameState, { merge: true });
-            return;
-          } catch (e2) {
-            console.error('Failed to patch game_state:', e2);
-          }
+          console.error('Firestore write error:', err);
+          showToast('⚠️ Could not sync to cloud: ' + (err.message || 'Check connection'), 'error');
+          return false;
         }
+      } else {
+        saveLocalFallback();
+        return true;
       }
-      onGameStateChanged();
     }
 
     async function writePlayerDoc() {
@@ -1990,10 +1966,10 @@
         score: playerState.score,
         correctCount: playerState.correctCount,
         streak: playerState.streak,
-        totalTime: Math.round(playerState.totalTime),
+        totalTimeSpent: Math.round(playerState.totalTimeSpent),
         lastAnsweredIndex: playerState.lastAnsweredIndex,
         lastAnswerCorrect: playerState.lastAnswerCorrect,
-        lastPointsEarned: playerState.lastPointsEarned,
+        lastRoundPoints: playerState.lastRoundPoints,
         joinedAt: Date.now()
       };
 
@@ -2002,17 +1978,18 @@
           await setDoc(getPlayerDocRef(playerState.playerId), payload, { merge: true });
           return;
         } catch (err) {
-          console.error('Failed to write player doc:', err);
+          console.error('Failed to save player doc:', err);
+          showToast('⚠️ Could not save your score to cloud.', 'error');
         }
       }
 
-      // Local demo mode fallback
       const idx = playersList.findIndex((p) => p.id === playerState.playerId);
       const localObj = { id: playerState.playerId, ...payload };
       if (idx >= 0) playersList[idx] = localObj;
       else playersList.push(localObj);
       playersList = sortPlayers(playersList);
-      onPlayersListChanged();
+      saveLocalFallback();
+      onPlayersListUpdated();
     }
 
     async function resetEntireGame() {
@@ -2024,21 +2001,23 @@
           await Promise.all(deletes);
         } catch (err) {
           console.error('Error clearing players:', err);
+          showToast('⚠️ Failed to clear some players from cloud.', 'error');
         }
       } else {
         playersList = [];
       }
 
-      await writeGameState({
+      hostLastMountedKey = '';
+      playerLastMountedKey = '';
+      await pushLiveStatePatch({
         phase: 'lobby',
-        questionIndex: 0,
-        questionStartedAt: 0,
-        timerDurationSec: 25,
+        currentIndex: 0,
         showHint: false,
         showOptions: false,
-        sessionId: 'sess_' + Date.now()
+        questionEndTime: 0,
+        gameId: 'game_' + Date.now()
       });
-      onPlayersListChanged();
+      onPlayersListUpdated();
       showToast('Game reset! Guests can now scan the QR code to join.', 'success');
     }
 
@@ -2050,7 +2029,7 @@
       playerLobby: document.getElementById('view-player-lobby'),
       playerQuestion: document.getElementById('view-player-question'),
       playerReveal: document.getElementById('view-player-reveal'),
-      playerFinished: document.getElementById('view-player-finished'),
+      playerFinal: document.getElementById('view-player-final'),
       host: document.getElementById('view-host')
     };
 
@@ -2059,7 +2038,6 @@
         if (el) el.classList.toggle('hidden', k !== name);
       });
       document.getElementById('host-btn-label').textContent = name === 'host' ? 'Player View' : 'Host Control';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function escapeHtml(str) {
@@ -2205,7 +2183,7 @@
         return;
       }
 
-      const currentIdx = gameState.questionIndex || 0;
+      const currentIdx = liveState.currentIndex || 0;
       containerEl.innerHTML = list.map((p, idx) => {
         const rank = idx + 1;
         const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
@@ -2216,8 +2194,8 @@
           ? 'border-amber-400/40 bg-amber-400/10'
           : 'border-white/10 bg-slate-900/60';
 
-        const earnedThisRound = (showRoundDelta && p.lastAnsweredIndex === currentIdx && (p.lastPointsEarned || 0) > 0)
-          ? `<span class="ml-1.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 px-1.5 py-0.5 text-[10px] font-black text-emerald-300">+${p.lastPointsEarned}</span>`
+        const earnedThisRound = (showRoundDelta && p.lastAnsweredIndex === currentIdx && (p.lastRoundPoints || 0) > 0)
+          ? `<span class="ml-1.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 px-1.5 py-0.5 text-[10px] font-black text-emerald-300">+${p.lastRoundPoints}</span>`
           : '';
 
         return `
@@ -2247,12 +2225,11 @@
     }
 
     // =========================================================================
-    // 9. STATE CHANGE ORCHESTRATION (HOST + PLAYER SYNC)
+    // 9. CORE SYNC: SEPARATE QUESTION MOUNT FROM LIVE OVERLAY SYNC
     // =========================================================================
-    function onPlayersListChanged() {
+    function onPlayersListUpdated() {
       const count = playersList.length;
 
-      // Update Lobby counts & chips
       const lobbyCountEl = document.getElementById('lobby-joined-count');
       if (lobbyCountEl) lobbyCountEl.textContent = `${count} neighbor${count === 1 ? '' : 's'} joined`;
 
@@ -2274,15 +2251,13 @@
         }
       }
 
-      // Update Host Answered Counter
-      const idx = gameState.questionIndex || 0;
+      const idx = liveState.currentIndex || 0;
       const answeredCount = playersList.filter((p) => (p.lastAnsweredIndex ?? -1) === idx).length;
       const answeredPill = document.getElementById('host-answered-pill');
       if (answeredPill) {
         answeredPill.textContent = `✅ ${answeredCount} / ${count} Players Answered`;
       }
 
-      // Update Reveal & Final Leaderboards
       const revealCountEl = document.getElementById('host-reveal-player-count');
       if (revealCountEl) revealCountEl.textContent = `${count} player${count === 1 ? '' : 's'} ranked`;
 
@@ -2291,7 +2266,6 @@
       renderPodium(document.getElementById('host-final-podium'));
       renderLeaderboardList(document.getElementById('host-final-leaderboard'), 0, false);
 
-      // Player-side leaderboards & rank
       renderLeaderboardList(document.getElementById('player-reveal-top5'), 5, true);
       renderLeaderboardList(document.getElementById('player-final-leaderboard'), 0, false);
 
@@ -2305,7 +2279,7 @@
       }
     }
 
-    function onGameStateChanged() {
+    function onLiveStateUpdated() {
       if (isHostMode) {
         renderHostScreen();
         return;
@@ -2313,57 +2287,60 @@
 
       if (!playerState.hasJoined) return;
 
-      // If Host reset the game to a new sessionId, prompt player back to lobby cleanly
-      if (gameState.sessionId && playerState.sessionId && gameState.sessionId !== playerState.sessionId) {
-        playerState.sessionId = gameState.sessionId;
+      // Reset local player stats if Host started a brand new gameId
+      if (liveState.gameId && playerState.gameId && liveState.gameId !== playerState.gameId) {
+        playerState.gameId = liveState.gameId;
         playerState.score = 0;
         playerState.correctCount = 0;
         playerState.streak = 0;
-        playerState.totalTime = 0;
+        playerState.totalTimeSpent = 0;
         playerState.lastAnsweredIndex = -1;
         playerState.lastAnswerCorrect = false;
-        playerState.lastPointsEarned = 0;
-        playerState.renderedQuestionIndex = -1;
+        playerState.lastRoundPoints = 0;
+        playerState.hasAnsweredThisQ = false;
+        playerState.timedOutThisQ = false;
+        playerLastMountedKey = '';
+        playerOptionsRenderedKey = '';
         writePlayerDoc();
       }
 
-      if (gameState.phase === 'lobby') {
+      const qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, liveState.currentIndex || 0));
+
+      if (liveState.phase === 'lobby') {
         clearInterval(playerTimerInterval);
         showView('playerLobby');
-      } else if (gameState.phase === 'question') {
-        const qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, gameState.questionIndex || 0));
-        if (views.playerQuestion.classList.contains('hidden') || playerState.renderedQuestionIndex !== qIdx) {
-          playerState.renderedQuestionIndex = qIdx;
-          playerState.renderedShowHint = false;
-          playerState.renderedShowOptions = false;
+      } else if (liveState.phase === 'question') {
+        const mountKey = `${liveState.gameId}_${qIdx}`;
+        if (views.playerQuestion.classList.contains('hidden')) {
           showView('playerQuestion');
-          loadPlayerQuestion(qIdx);
-        } else {
-          // Same question: dynamically sync Host-activated Hint, 4 Options, or +15s timer
-          syncPlayerDynamicHelp(qIdx);
         }
-      } else if (gameState.phase === 'reveal') {
+        // Only mount clues & reset input when the question actually changes
+        if (playerLastMountedKey !== mountKey) {
+          playerLastMountedKey = mountKey;
+          mountPlayerQuestion(qIdx);
+        }
+        // ALWAYS sync Hint, 4 Options, and Countdown Timer on EVERY snapshot!
+        syncPlayerQuestionOverlays(liveState);
+      } else if (liveState.phase === 'reveal') {
         clearInterval(playerTimerInterval);
-        const qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, gameState.questionIndex || 0));
-        // If player didn't answer before Host clicked Reveal, lock as missed
         if (playerState.lastAnsweredIndex !== qIdx) {
           playerState.lastAnsweredIndex = qIdx;
           playerState.lastAnswerCorrect = false;
-          playerState.lastPointsEarned = 0;
+          playerState.lastRoundPoints = 0;
           playerState.streak = 0;
           writePlayerDoc();
         }
         renderPlayerReveal(qIdx);
         showView('playerReveal');
-      } else if (gameState.phase === 'finished') {
+      } else if (liveState.phase === 'final') {
         clearInterval(playerTimerInterval);
-        renderPlayerFinished();
-        showView('playerFinished');
+        renderPlayerFinal();
+        showView('playerFinal');
       }
     }
 
     // =========================================================================
-    // 10. HOST SCREEN RENDERER
+    // 10. HOST SCREEN RENDERER & LIVE OVERLAY SYNC
     // =========================================================================
     let qrRenderedUrl = '';
     function renderQRCode() {
@@ -2390,111 +2367,134 @@
       container.innerHTML = `<div class="p-4 text-center text-slate-800 font-bold text-xs">Share the join link below!</div>`;
     }
 
-    function renderHostScreen() {
-      clearInterval(hostTimerInterval);
+    function mountHostQuestion(idx) {
+      const q = QUESTIONS[idx];
+      const seg = SEGMENTS[q.segment];
 
+      const segBadge = document.getElementById('host-q-seg-badge');
+      segBadge.textContent = `${seg.name} (${seg.difficulty})`;
+      segBadge.className = `rounded-xl border px-3.5 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wide ${seg.badgeClass}`;
+      document.getElementById('host-q-counter').textContent = `Q ${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('host-q-category').textContent = q.category;
+
+      renderClueCards(document.getElementById('host-clues-container'), q.clues, true);
+      renderWordBlanks(document.getElementById('host-word-blanks'), q.answer, true);
+
+      document.getElementById('host-prev-btn').disabled = idx === 0;
+      document.getElementById('host-skip-next-btn').textContent = idx === QUESTIONS.length - 1 ? '🏆 Finish' : '⏭️ Skip to Next Q';
+    }
+
+    // Runs on EVERY snapshot & optimistic Host click during phase === 'question'
+    function syncHostQuestionOverlays(state) {
+      const idx = Math.max(0, Math.min(QUESTIONS.length - 1, state.currentIndex || 0));
+      const q = QUESTIONS[idx];
+      const seg = SEGMENTS[q.segment];
+
+      // 1. Sync Host Hint Box & Button
+      const hintBox = document.getElementById('host-hint-box');
+      const hintText = document.getElementById('host-hint-text');
+      const hintBtn = document.getElementById('host-activate-hint-btn');
+
+      if (state.showHint === true) {
+        hintText.textContent = q.hint;
+        hintBox.classList.remove('hidden');
+        hintBtn.textContent = '✅ Hint Active';
+        hintBtn.disabled = true;
+      } else {
+        hintBox.classList.add('hidden');
+        hintBtn.textContent = '💡 Activate Hint';
+        hintBtn.disabled = false;
+      }
+
+      // 2. Sync Host 4-Options Grid & Button
+      const optsGrid = document.getElementById('host-options-grid');
+      const optsBtn = document.getElementById('host-show-options-btn');
+
+      if (state.showOptions === true) {
+        const letters = ['A', 'B', 'C', 'D'];
+        optsGrid.innerHTML = q.options.map((opt, i) => `
+          <div class="flex items-center gap-3.5 rounded-2xl border-2 border-purple-400/50 bg-slate-800/95 px-5 py-4 text-base sm:text-xl font-extrabold text-white shadow-lg">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/30 text-sm sm:text-base font-black text-purple-200">${letters[i]}</span>
+            <span>${escapeHtml(opt)}</span>
+          </div>
+        `).join('');
+        optsGrid.classList.remove('hidden');
+        optsBtn.textContent = '✅ 4 Options Active';
+        optsBtn.disabled = true;
+      } else {
+        optsGrid.classList.add('hidden');
+        optsGrid.innerHTML = '';
+        optsBtn.textContent = '🎯 Show 4 Options';
+        optsBtn.disabled = false;
+      }
+
+      // 3. Sync Host Countdown Timer from questionEndTime
+      clearInterval(hostTimerInterval);
+      const baseMs = seg.timerSec * 1000;
+      function tickHost() {
+        const endTs = liveState.questionEndTime || Date.now();
+        const leftMs = Math.max(0, endTs - Date.now());
+        const pct = Math.min(100, (leftMs / Math.max(baseMs, leftMs || 1)) * 100);
+        const secs = Math.ceil(leftMs / 1000);
+        const bar = document.getElementById('host-timer-bar');
+        const txt = document.getElementById('host-timer-text');
+        bar.style.width = `${pct}%`;
+        txt.textContent = `${secs}s`;
+        if (secs <= 7) {
+          bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-100';
+          txt.className = 'rounded-xl bg-rose-500/20 border border-rose-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-rose-300';
+        } else if (secs <= 14) {
+          bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-100';
+          txt.className = 'rounded-xl bg-amber-500/20 border border-amber-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-amber-300';
+        } else {
+          bar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-100';
+          txt.className = 'rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-emerald-300';
+        }
+        if (leftMs <= 0) clearInterval(hostTimerInterval);
+      }
+      tickHost();
+      hostTimerInterval = setInterval(tickHost, 100);
+    }
+
+    function renderHostScreen() {
       const pLobby = document.getElementById('host-panel-lobby');
       const pQuestion = document.getElementById('host-panel-question');
       const pReveal = document.getElementById('host-panel-reveal');
-      const pFinished = document.getElementById('host-panel-finished');
+      const pFinal = document.getElementById('host-panel-final');
       const badge = document.getElementById('host-phase-badge');
       const sub = document.getElementById('host-phase-subtitle');
 
       pLobby.classList.add('hidden');
       pQuestion.classList.add('hidden');
       pReveal.classList.add('hidden');
-      pFinished.classList.add('hidden');
+      pFinal.classList.add('hidden');
 
-      const idx = Math.max(0, Math.min(QUESTIONS.length - 1, gameState.questionIndex || 0));
+      const idx = Math.max(0, Math.min(QUESTIONS.length - 1, liveState.currentIndex || 0));
       const q = QUESTIONS[idx];
       const seg = SEGMENTS[q.segment];
 
-      if (gameState.phase === 'lobby') {
+      if (liveState.phase === 'lobby') {
+        clearInterval(hostTimerInterval);
         pLobby.classList.remove('hidden');
         badge.textContent = '📺 HOST LOBBY';
         sub.textContent = 'Project this screen on TV • Guests scan QR to join';
         renderQRCode();
-        onPlayersListChanged();
-      } else if (gameState.phase === 'question') {
+        onPlayersListUpdated();
+      } else if (liveState.phase === 'question') {
         pQuestion.classList.remove('hidden');
         badge.textContent = `🔴 LIVE QUESTION • Q ${idx + 1} / ${QUESTIONS.length}`;
         sub.textContent = `${seg.name} (${seg.difficulty})`;
 
-        const segBadge = document.getElementById('host-q-seg-badge');
-        segBadge.textContent = `${seg.name} (${seg.difficulty})`;
-        segBadge.className = `rounded-xl border px-3.5 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wide ${seg.badgeClass}`;
-        document.getElementById('host-q-counter').textContent = `Q ${idx + 1} / ${QUESTIONS.length}`;
-        document.getElementById('host-q-category').textContent = q.category;
-
-        renderClueCards(document.getElementById('host-clues-container'), q.clues, true);
-        renderWordBlanks(document.getElementById('host-word-blanks'), q.answer, true);
-
-        // Host Hint Banner & Button State
-        const hostHintBox = document.getElementById('host-hint-box');
-        const hostHintBtn = document.getElementById('host-activate-hint-btn');
-        document.getElementById('host-hint-text').textContent = q.hint;
-        if (gameState.showHint) {
-          hostHintBox.classList.remove('hidden');
-          hostHintBtn.textContent = '✅ Hint Shown';
-          hostHintBtn.disabled = true;
-        } else {
-          hostHintBox.classList.add('hidden');
-          hostHintBtn.textContent = '💡 Activate Hint';
-          hostHintBtn.disabled = false;
+        const mountKey = `${liveState.gameId}_${idx}`;
+        if (hostLastMountedKey !== mountKey) {
+          hostLastMountedKey = mountKey;
+          mountHostQuestion(idx);
         }
-
-        // Host 4-Options Grid & Button State
-        const optsWrap = document.getElementById('host-q-options-wrap');
-        const optsGrid = document.getElementById('host-q-options-grid');
-        const hostOptsBtn = document.getElementById('host-show-options-btn');
-        if (gameState.showOptions) {
-          optsWrap.classList.remove('hidden');
-          const letters = ['A', 'B', 'C', 'D'];
-          optsGrid.innerHTML = q.options.map((opt, i) => `
-            <div class="flex items-center gap-3 rounded-2xl border border-purple-400/35 bg-slate-800/90 px-5 py-4 text-base sm:text-lg font-extrabold text-white">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-500/25 text-sm font-black text-purple-300">${letters[i]}</span>
-              <span>${escapeHtml(opt)}</span>
-            </div>
-          `).join('');
-          hostOptsBtn.textContent = '✅ 4 Options Shown';
-          hostOptsBtn.disabled = true;
-        } else {
-          optsWrap.classList.add('hidden');
-          optsGrid.innerHTML = '';
-          hostOptsBtn.textContent = '🎯 Show 4 Options';
-          hostOptsBtn.disabled = false;
-        }
-
-        document.getElementById('host-prev-btn').disabled = idx === 0;
-        document.getElementById('host-skip-next-btn').textContent = idx === QUESTIONS.length - 1 ? '🏆 Finish' : '⏭️ Next Q';
-        onPlayersListChanged();
-
-        // Synced Host Timer (respects dynamic timerDurationSec extensions)
-        const startTs = gameState.questionStartedAt || Date.now();
-        function tickHost() {
-          const totalMs = (gameState.timerDurationSec || seg.timerSec) * 1000;
-          const leftMs = Math.max(0, totalMs - (Date.now() - startTs));
-          const pct = Math.min(100, (leftMs / totalMs) * 100);
-          const secs = Math.ceil(leftMs / 1000);
-          const bar = document.getElementById('host-timer-bar');
-          const txt = document.getElementById('host-timer-text');
-          bar.style.width = `${pct}%`;
-          txt.textContent = `${secs}s`;
-          if (secs <= 7) {
-            bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-100';
-            txt.className = 'rounded-xl bg-rose-500/20 border border-rose-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-rose-300';
-          } else if (secs <= 14) {
-            bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-100';
-            txt.className = 'rounded-xl bg-amber-500/20 border border-amber-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-amber-300';
-          } else {
-            bar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-100';
-            txt.className = 'rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-1.5 text-lg sm:text-xl font-black tabular-nums text-emerald-300';
-          }
-          if (leftMs <= 0) clearInterval(hostTimerInterval);
-        }
-        tickHost();
-        hostTimerInterval = setInterval(tickHost, 100);
-      } else if (gameState.phase === 'reveal') {
+        // ALWAYS sync Hint, 4 Options, and Timer!
+        syncHostQuestionOverlays(liveState);
+        onPlayersListUpdated();
+      } else if (liveState.phase === 'reveal') {
+        clearInterval(hostTimerInterval);
         pReveal.classList.remove('hidden');
         badge.textContent = `✨ REVEAL & LEADERBOARD • Q ${idx + 1} / ${QUESTIONS.length}`;
         sub.textContent = 'Live scores updated after this question!';
@@ -2503,7 +2503,6 @@
         document.getElementById('host-reveal-answer-text').textContent = q.answer;
         document.getElementById('host-reveal-decode-text').textContent = q.decode;
 
-        // Celebratory Segment Complete Callout after Q6, Q12, Q18
         const segCallout = document.getElementById('host-segment-callout');
         if ((idx === 5 || idx === 11 || idx === 17) && SEGMENTS[q.segment + 1]) {
           const nextSeg = SEGMENTS[q.segment + 1];
@@ -2516,93 +2515,35 @@
         }
 
         const moveBtn = document.getElementById('host-move-next-btn');
-        if (idx >= QUESTIONS.length - 1) {
-          moveBtn.textContent = '🏆 Show Final Podium & Winners →';
-        } else {
-          moveBtn.textContent = `⏭️ Move to Question ${idx + 2} →`;
-        }
+        moveBtn.textContent = idx >= QUESTIONS.length - 1
+          ? '🏆 Show Final Podium & Winners →'
+          : `⏭️ Move to Question ${idx + 2} →`;
 
-        onPlayersListChanged();
-      } else if (gameState.phase === 'finished') {
-        pFinished.classList.remove('hidden');
+        onPlayersListUpdated();
+      } else if (liveState.phase === 'final') {
+        clearInterval(hostTimerInterval);
+        pFinal.classList.remove('hidden');
         badge.textContent = '🏆 FINAL PODIUM';
         sub.textContent = 'Happy New Year 2027!';
-        onPlayersListChanged();
+        onPlayersListUpdated();
         playLevelUpFanfare();
         launchConfetti();
       }
     }
 
     // =========================================================================
-    // 11. PLAYER QUESTION, REVEAL & FINISHED LOGIC
+    // 11. PLAYER QUESTION MOUNT & LIVE OVERLAY SYNC
     // =========================================================================
-    function renderPlayerMCQ(q) {
-      const wrap = document.getElementById('player-options-wrap');
-      const container = document.getElementById('player-options-container');
-      container.innerHTML = '';
-      wrap.classList.remove('hidden');
-      const letters = ['A', 'B', 'C', 'D'];
-      q.options.forEach((opt, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'player-opt-btn flex items-center gap-3 rounded-2xl border border-purple-400/35 bg-slate-800/90 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-white hover:border-amber-400/70 hover:bg-slate-700/90 active:scale-[0.98] transition';
-        btn.innerHTML = `
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/25 text-xs font-black text-purple-300">${letters[i]}</span>
-          <span>${escapeHtml(opt)}</span>
-        `;
-        btn.addEventListener('click', () => submitPlayerAnswer(opt === q.answer, false));
-        container.appendChild(btn);
-      });
-    }
-
-    function syncPlayerDynamicHelp(qIdx) {
-      const q = QUESTIONS[qIdx];
-      const hintBox = document.getElementById('hint-box');
-      const optsWrap = document.getElementById('player-options-wrap');
-      const statusPill = document.getElementById('player-help-status');
-
-      // Show Host Hint if activated
-      if (gameState.showHint && !playerState.renderedShowHint) {
-        playerState.renderedShowHint = true;
-        document.getElementById('hint-text').textContent = q.hint;
-        hintBox.classList.remove('hidden');
-        playUnlockSound();
-        showToast('💡 Host activated a Wordplay Hint!', 'info');
-      } else if (!gameState.showHint) {
-        hintBox.classList.add('hidden');
-      }
-
-      // Show 4 Options ONLY if activated AND player hasn't answered yet
-      if (gameState.showOptions && !playerState.answeredThisQ && !playerState.renderedShowOptions) {
-        playerState.renderedShowOptions = true;
-        renderPlayerMCQ(q);
-        playUnlockSound();
-        showToast('🎯 Host unlocked 4 Multiple Choice options!', 'info');
-      } else if (!gameState.showOptions || playerState.answeredThisQ) {
-        optsWrap.classList.add('hidden');
-      }
-
-      // Update status badge
-      if (gameState.showOptions) {
-        statusPill.textContent = '🎯 4 Options Active';
-        statusPill.className = 'rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold text-purple-300';
-        statusPill.classList.remove('hidden');
-      } else if (gameState.showHint) {
-        statusPill.textContent = '💡 Hint Active';
-        statusPill.className = 'rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 text-[11px] font-bold text-sky-300';
-        statusPill.classList.remove('hidden');
-      } else {
-        statusPill.classList.add('hidden');
-      }
-    }
-
-    function loadPlayerQuestion(qIdx) {
-      clearInterval(playerTimerInterval);
+    function mountPlayerQuestion(qIdx) {
       const q = QUESTIONS[qIdx];
       const seg = SEGMENTS[q.segment];
 
-      playerState.answeredThisQ = (playerState.lastAnsweredIndex === qIdx);
-      playerState.questionStartTime = gameState.questionStartedAt || Date.now();
+      playerState.hasAnsweredThisQ = (playerState.lastAnsweredIndex === qIdx);
+      playerState.timedOutThisQ = false;
+      playerState.questionMountedAt = Date.now();
+      playerPrevShowHint = false;
+      playerPrevShowOptions = false;
+      playerOptionsRenderedKey = '';
 
       const segBadge = document.getElementById('hud-segment-badge');
       segBadge.textContent = `${seg.name} (${seg.difficulty})`;
@@ -2619,38 +2560,135 @@
         streakBadge.classList.add('hidden');
       }
 
-      document.getElementById('hint-box').classList.add('hidden');
-      document.getElementById('hint-text').textContent = q.hint;
-      document.getElementById('player-options-wrap').classList.add('hidden');
-      document.getElementById('player-locked-banner').classList.toggle('hidden', !playerState.answeredThisQ);
-
       renderClueCards(document.getElementById('player-clues-container'), q.clues, false);
+      renderWordBlanks(document.getElementById('player-word-blanks'), q.answer, false);
+
+      // Reset overlays
+      document.getElementById('player-hint-box').classList.add('hidden');
+      document.getElementById('player-options-container').classList.add('hidden');
+      document.getElementById('player-options-container').innerHTML = '';
 
       const typeArea = document.getElementById('type-solve-area');
-      const promptLabel = document.getElementById('question-prompt-label');
+      const lockedBanner = document.getElementById('player-locked-banner');
+      const input = document.getElementById('type-answer-input');
 
-      if (playerState.answeredThisQ) {
+      if (playerState.hasAnsweredThisQ) {
         typeArea.classList.add('hidden');
+        lockedBanner.classList.remove('hidden');
       } else {
-        promptLabel.textContent = 'Connect the clues & type your answer below:';
         typeArea.classList.remove('hidden');
-        renderWordBlanks(document.getElementById('player-word-blanks'), q.answer, false);
-        const input = document.getElementById('type-answer-input');
+        lockedBanner.classList.add('hidden');
         input.value = '';
         input.disabled = false;
         document.getElementById('type-submit-btn').disabled = false;
         setTimeout(() => input.focus(), 60);
       }
+    }
 
-      // Apply any already-active Hint or Options if player joined mid-question
-      syncPlayerDynamicHelp(qIdx);
+    function renderPlayerOptionButtons(q, qKey) {
+      const container = document.getElementById('player-options-container');
+      if (playerOptionsRenderedKey === qKey) {
+        container.classList.remove('hidden');
+        return;
+      }
+      playerOptionsRenderedKey = qKey;
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex items-center gap-3 rounded-2xl border-2 border-purple-400/45 bg-slate-800/95 px-4 py-3.5 text-left text-sm sm:text-base font-bold text-white hover:border-amber-400 hover:bg-slate-700/95 active:scale-[0.98] transition';
+        btn.innerHTML = `
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/30 text-xs font-black text-purple-200">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener('click', () => submitPlayerAnswer(opt === q.answer, false));
+        container.appendChild(btn);
+      });
+      container.classList.remove('hidden');
+    }
 
-      // Synced Player Timer (respects Host +15s extensions)
-      const startTs = gameState.questionStartedAt || Date.now();
+    // Runs on EVERY snapshot during phase === 'question' WITHOUT clearing player's text input!
+    function syncPlayerQuestionOverlays(state) {
+      const qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, state.currentIndex || 0));
+      const q = QUESTIONS[qIdx];
+      const seg = SEGMENTS[q.segment];
+      const qKey = `${state.gameId}_${qIdx}`;
+
+      // If timer had just expired (timedOutThisQ) and Host extended time into the future, re-enable!
+      const endTs = state.questionEndTime || Date.now();
+      if (playerState.timedOutThisQ && !playerState.hasAnsweredThisQ && endTs > Date.now() + 500) {
+        playerState.timedOutThisQ = false;
+        document.getElementById('player-locked-banner').classList.add('hidden');
+        document.getElementById('type-answer-input').disabled = false;
+        document.getElementById('type-submit-btn').disabled = false;
+        showToast('⏱️ Host added extra time — keep answering!', 'success');
+      }
+
+      // 1. Sync Participant Hint Box (does NOT touch #type-answer-input)
+      const hintBox = document.getElementById('player-hint-box');
+      const hintText = document.getElementById('player-hint-text');
+      if (state.showHint === true) {
+        hintText.textContent = q.hint;
+        hintBox.classList.remove('hidden');
+        if (!playerPrevShowHint) {
+          playerPrevShowHint = true;
+          playUnlockSound();
+          showToast('💡 Host activated a Wordplay Hint!', 'info');
+        }
+      } else {
+        hintBox.classList.add('hidden');
+        playerPrevShowHint = false;
+      }
+
+      // 2. Sync Participant 4 Options Grid
+      const typeArea = document.getElementById('type-solve-area');
+      const optsContainer = document.getElementById('player-options-container');
+      const promptLabel = document.getElementById('question-prompt-label');
+
+      if (!playerState.hasAnsweredThisQ && !playerState.timedOutThisQ) {
+        if (state.showOptions === true) {
+          typeArea.classList.add('hidden');
+          renderPlayerOptionButtons(q, qKey);
+          promptLabel.textContent = '🎯 Host unlocked 4 Choices — tap your answer!';
+          if (!playerPrevShowOptions) {
+            playerPrevShowOptions = true;
+            playUnlockSound();
+            showToast('🎯 Host unlocked 4 Options!', 'info');
+          }
+        } else {
+          optsContainer.classList.add('hidden');
+          typeArea.classList.remove('hidden');
+          promptLabel.textContent = 'Connect the clues & type your answer below:';
+          playerPrevShowOptions = false;
+        }
+      } else {
+        // Already submitted or timed out: keep locked
+        typeArea.classList.add('hidden');
+        optsContainer.classList.add('hidden');
+      }
+
+      // 3. Status Pill
+      const statusPill = document.getElementById('player-help-status');
+      if (state.showOptions) {
+        statusPill.textContent = '🎯 4 Options Active';
+        statusPill.className = 'rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold text-purple-300';
+        statusPill.classList.remove('hidden');
+      } else if (state.showHint) {
+        statusPill.textContent = '💡 Hint Active';
+        statusPill.className = 'rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 text-[11px] font-bold text-sky-300';
+        statusPill.classList.remove('hidden');
+      } else {
+        statusPill.classList.add('hidden');
+      }
+
+      // 4. Sync Player Countdown Timer from liveState.questionEndTime
+      clearInterval(playerTimerInterval);
+      const baseMs = seg.timerSec * 1000;
       function tickPlayer() {
-        const totalMs = (gameState.timerDurationSec || seg.timerSec) * 1000;
-        const leftMs = Math.max(0, totalMs - (Date.now() - startTs));
-        const pct = Math.min(100, (leftMs / totalMs) * 100);
+        const currentEnd = liveState.questionEndTime || Date.now();
+        const leftMs = Math.max(0, currentEnd - Date.now());
+        const pct = Math.min(100, (leftMs / Math.max(baseMs, leftMs || 1)) * 100);
         const secs = Math.ceil(leftMs / 1000);
         const bar = document.getElementById('player-timer-bar');
         const txt = document.getElementById('player-timer-text');
@@ -2669,8 +2707,16 @@
 
         if (leftMs <= 0) {
           clearInterval(playerTimerInterval);
-          if (!playerState.answeredThisQ) {
-            submitPlayerAnswer(false, true);
+          if (!playerState.hasAnsweredThisQ && !playerState.timedOutThisQ) {
+            playerState.timedOutThisQ = true;
+            document.getElementById('type-solve-area').classList.add('hidden');
+            document.getElementById('player-options-container').classList.add('hidden');
+            const lb = document.getElementById('player-locked-banner');
+            lb.innerHTML = `
+              <div class="text-lg font-extrabold text-amber-300">⏱️ Time's Up!</div>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200">Waiting for Host to reveal or add extra time 👀</p>
+            `;
+            lb.classList.remove('hidden');
           }
         }
       }
@@ -2679,18 +2725,18 @@
     }
 
     async function submitPlayerAnswer(isCorrect, isTimeout) {
-      if (playerState.answeredThisQ) return;
-      playerState.answeredThisQ = true;
+      if (playerState.hasAnsweredThisQ) return;
+      playerState.hasAnsweredThisQ = true;
       clearInterval(playerTimerInterval);
 
-      const qIdx = gameState.questionIndex || 0;
+      const qIdx = liveState.currentIndex || 0;
       const q = QUESTIONS[qIdx];
       const seg = SEGMENTS[q.segment];
-      const totalMs = (gameState.timerDurationSec || seg.timerSec) * 1000;
-      const elapsedMs = Math.min(totalMs, Math.max(0, Date.now() - playerState.questionStartTime));
-      const leftMs = Math.max(0, totalMs - elapsedMs);
+      const baseMs = seg.timerSec * 1000;
+      const leftMs = Math.max(0, (liveState.questionEndTime || Date.now()) - Date.now());
+      const elapsedSec = Math.min(seg.timerSec, Math.max(0, (Date.now() - playerState.questionMountedAt) / 1000));
 
-      playerState.totalTime += elapsedMs / 1000;
+      playerState.totalTimeSpent += elapsedSec;
       playerState.lastAnsweredIndex = qIdx;
       playerState.lastAnswerCorrect = isCorrect;
 
@@ -2698,11 +2744,12 @@
       if (isCorrect) {
         playerState.correctCount++;
         playerState.streak++;
-        const speedBonus = Math.round((leftMs / totalMs) * (seg.basePoints * 0.5));
+        const speedRatio = Math.min(1, leftMs / baseMs);
+        const speedBonus = Math.round(speedRatio * (seg.basePoints * 0.5));
         let raw = seg.basePoints + speedBonus;
-        if (gameState.showOptions) {
+        if (liveState.showOptions) {
           raw = Math.round(raw * 0.6);
-        } else if (gameState.showHint) {
+        } else if (liveState.showHint) {
           raw = Math.max(30, raw - 25);
         }
         earned = raw;
@@ -2712,27 +2759,19 @@
         playerState.streak = 0;
         playWrongSound();
       }
-      playerState.lastPointsEarned = earned;
+      playerState.lastRoundPoints = earned;
 
-      // Lock UI immediately
       document.getElementById('hud-score').textContent = playerState.score.toLocaleString();
       document.getElementById('type-solve-area').classList.add('hidden');
-      document.getElementById('player-options-wrap').classList.add('hidden');
-      const lockedBanner = document.getElementById('player-locked-banner');
-      lockedBanner.classList.remove('hidden');
-      if (isTimeout) {
-        lockedBanner.innerHTML = `
-          <div class="text-lg font-extrabold text-amber-300">⏱️ Time's Up!</div>
-          <p class="mt-1 text-xs sm:text-sm text-slate-200">Waiting for Host to reveal the answer &amp; live leaderboard 👀</p>
-        `;
-      } else {
-        lockedBanner.innerHTML = `
-          <div class="text-lg font-extrabold text-amber-300">✅ Answer Locked In!</div>
-          <p class="mt-1 text-xs sm:text-sm text-slate-200">Waiting for Host to reveal the answer &amp; live leaderboard 👀</p>
-        `;
-      }
+      document.getElementById('player-options-container').classList.add('hidden');
 
-      // Immediately write updated score & answer status to Firestore
+      const lb = document.getElementById('player-locked-banner');
+      lb.innerHTML = `
+        <div class="text-lg font-extrabold text-amber-300">✅ Answer Locked In!</div>
+        <p class="mt-1 text-xs sm:text-sm text-slate-200">Waiting for Host to reveal the answer &amp; live leaderboard 👀</p>
+      `;
+      lb.classList.remove('hidden');
+
       await writePlayerDoc();
     }
 
@@ -2746,7 +2785,7 @@
         card.className = 'glass-card rounded-3xl p-6 text-center border border-emerald-400/40 bg-emerald-950/30';
         statusEl.textContent = '✅ Spot On! You Nailed It!';
         statusEl.className = 'text-xl sm:text-2xl font-black text-emerald-300';
-        ptsEl.textContent = `+${playerState.lastPointsEarned} pts`;
+        ptsEl.textContent = `+${playerState.lastRoundPoints} pts`;
         ptsEl.className = 'mt-1 inline-block rounded-xl bg-emerald-500/20 px-4 py-1 text-sm font-black text-emerald-300';
       } else {
         card.className = 'glass-card rounded-3xl p-6 text-center border border-rose-400/35 bg-rose-950/25';
@@ -2759,17 +2798,17 @@
       document.getElementById('player-reveal-answer').textContent = q.answer;
       document.getElementById('player-reveal-decode').textContent = q.decode;
       document.getElementById('player-reveal-total-score').textContent = playerState.score.toLocaleString();
-      onPlayersListChanged();
+      onPlayersListUpdated();
     }
 
-    function renderPlayerFinished() {
+    function renderPlayerFinal() {
       playLevelUpFanfare();
       launchConfetti();
       const acc = Math.round((playerState.correctCount / QUESTIONS.length) * 100);
       document.getElementById('fin-player-name').textContent = playerState.name;
       document.getElementById('fin-score').textContent = playerState.score.toLocaleString();
       document.getElementById('fin-accuracy').textContent = `${acc}%`;
-      onPlayersListChanged();
+      onPlayersListUpdated();
     }
 
     // =========================================================================
@@ -2840,33 +2879,36 @@
 
       playerState.playerId = currentUser?.uid || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
       playerState.hasJoined = true;
-      playerState.sessionId = gameState.sessionId || 'init';
+      playerState.gameId = liveState.gameId || 'init';
       playerState.name = name;
       playerState.flat = flat;
       playerState.ageGroup = selectedAgeGroup;
       playerState.score = 0;
       playerState.correctCount = 0;
       playerState.streak = 0;
-      playerState.totalTime = 0;
+      playerState.totalTimeSpent = 0;
       playerState.lastAnsweredIndex = -1;
       playerState.lastAnswerCorrect = false;
-      playerState.lastPointsEarned = 0;
-      playerState.renderedQuestionIndex = -1;
+      playerState.lastRoundPoints = 0;
+      playerState.hasAnsweredThisQ = false;
+      playerState.timedOutThisQ = false;
+      playerLastMountedKey = '';
+      playerOptionsRenderedKey = '';
 
       document.getElementById('lobby-player-name').textContent = name;
       document.getElementById('lobby-player-meta').textContent = `Flat: ${flat || 'Guest'} • ${selectedAgeGroup}`;
 
       await writePlayerDoc();
-      onGameStateChanged();
+      onLiveStateUpdated();
     });
 
     // Player Type-to-Solve Submit
     document.getElementById('type-answer-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (playerState.answeredThisQ) return;
+      if (playerState.hasAnsweredThisQ || playerState.timedOutThisQ) return;
       const val = document.getElementById('type-answer-input').value.trim();
       if (!val) return;
-      const q = QUESTIONS[gameState.questionIndex || 0];
+      const q = QUESTIONS[liveState.currentIndex || 0];
       submitPlayerAnswer(isAnswerMatch(val, q), false);
     });
 
@@ -2881,11 +2923,11 @@
     document.getElementById('nav-home-btn').addEventListener('click', () => {
       isHostMode = false;
       clearInterval(hostTimerInterval);
-      if (playerState.hasJoined) onGameStateChanged();
+      if (playerState.hasJoined) onLiveStateUpdated();
       else showView('landing');
     });
 
-    // Top Nav: Host Control Button -> Opens PIN Modal (2027)
+    // Host Control PIN Modal
     const pinModal = document.getElementById('pin-modal');
     const pinInput = document.getElementById('pin-input');
     const pinError = document.getElementById('pin-error');
@@ -2894,7 +2936,7 @@
       if (isHostMode) {
         isHostMode = false;
         clearInterval(hostTimerInterval);
-        if (playerState.hasJoined) onGameStateChanged();
+        if (playerState.hasJoined) onLiveStateUpdated();
         else showView('landing');
         return;
       }
@@ -2938,7 +2980,7 @@
     document.getElementById('host-exit-btn').addEventListener('click', () => {
       isHostMode = false;
       clearInterval(hostTimerInterval);
-      if (playerState.hasJoined) onGameStateChanged();
+      if (playerState.hasJoined) onLiveStateUpdated();
       else showView('landing');
     });
 
@@ -2946,33 +2988,24 @@
     function startQuestionAt(index) {
       const safeIdx = Math.max(0, Math.min(QUESTIONS.length - 1, index));
       const seg = SEGMENTS[QUESTIONS[safeIdx].segment];
-      writeGameState({
+      pushLiveStatePatch({
         phase: 'question',
-        questionIndex: safeIdx,
-        questionStartedAt: Date.now(),
-        timerDurationSec: seg.timerSec,
+        currentIndex: safeIdx,
         showHint: false,
         showOptions: false,
-        sessionId: gameState.sessionId || ('sess_' + Date.now())
+        questionEndTime: Date.now() + seg.timerSec * 1000,
+        gameId: liveState.gameId || ('game_' + Date.now())
       });
     }
 
-    document.getElementById('host-start-game-btn').addEventListener('click', () => {
-      startQuestionAt(0);
-    });
-
-    document.getElementById('host-prev-btn').addEventListener('click', () => {
-      startQuestionAt((gameState.questionIndex || 0) - 1);
-    });
-
-    document.getElementById('host-reveal-btn').addEventListener('click', () => {
-      patchGameState({ phase: 'reveal' });
-    });
+    document.getElementById('host-start-game-btn').addEventListener('click', () => startQuestionAt(0));
+    document.getElementById('host-prev-btn').addEventListener('click', () => startQuestionAt((liveState.currentIndex || 0) - 1));
+    document.getElementById('host-reveal-btn').addEventListener('click', () => pushLiveStatePatch({ phase: 'reveal' }));
 
     function hostAdvanceNext() {
-      const next = (gameState.questionIndex || 0) + 1;
+      const next = (liveState.currentIndex || 0) + 1;
       if (next >= QUESTIONS.length) {
-        patchGameState({ phase: 'finished' });
+        pushLiveStatePatch({ phase: 'final' });
       } else {
         startQuestionAt(next);
       }
@@ -2981,35 +3014,36 @@
     document.getElementById('host-skip-next-btn').addEventListener('click', hostAdvanceNext);
     document.getElementById('host-move-next-btn').addEventListener('click', hostAdvanceNext);
 
-    // Host Crowd-Help Controls: Activate Hint, Show 4 Options, +15s
-    function getExtendedDurationIfLow() {
-      const q = QUESTIONS[gameState.questionIndex || 0];
-      const currentDur = gameState.timerDurationSec || SEGMENTS[q.segment].timerSec;
-      const elapsedSec = (Date.now() - (gameState.questionStartedAt || Date.now())) / 1000;
-      const remainingSec = currentDur - elapsedSec;
-      return remainingSec < 15 ? currentDur + 15 : currentDur;
+    // Host Crowd-Help Controls: Optimistic + Firestore Merge + Auto +15s if <15s left
+    function getSafeExtendedEndTime() {
+      const now = Date.now();
+      const currentEnd = liveState.questionEndTime || now;
+      return (currentEnd - now < 15000) ? (now + 15000) : currentEnd;
     }
 
     document.getElementById('host-activate-hint-btn').addEventListener('click', () => {
-      if (gameState.showHint) return;
-      const nextDur = getExtendedDurationIfLow();
+      if (liveState.showHint) return;
       playUnlockSound();
-      patchGameState({ showHint: true, timerDurationSec: nextDur });
-      showToast('💡 Hint sent to all phones!', 'info');
+      pushLiveStatePatch({
+        showHint: true,
+        questionEndTime: getSafeExtendedEndTime()
+      });
+      showToast('💡 Hint activated on TV & all phones!', 'info');
     });
 
     document.getElementById('host-show-options-btn').addEventListener('click', () => {
-      if (gameState.showOptions) return;
-      const nextDur = getExtendedDurationIfLow();
+      if (liveState.showOptions) return;
       playUnlockSound();
-      patchGameState({ showOptions: true, timerDurationSec: nextDur });
-      showToast('🎯 4 Options unlocked on all phones!', 'info');
+      pushLiveStatePatch({
+        showOptions: true,
+        questionEndTime: getSafeExtendedEndTime()
+      });
+      showToast('🎯 4 Options unlocked on TV & all phones!', 'info');
     });
 
     document.getElementById('host-add-time-btn').addEventListener('click', () => {
-      const q = QUESTIONS[gameState.questionIndex || 0];
-      const currentDur = gameState.timerDurationSec || SEGMENTS[q.segment].timerSec;
-      patchGameState({ timerDurationSec: currentDur + 15 });
+      const base = Math.max(Date.now(), liveState.questionEndTime || Date.now());
+      pushLiveStatePatch({ questionEndTime: base + 15000 });
       showToast('⏱️ Added +15 seconds to the timer!', 'success');
     });
 
