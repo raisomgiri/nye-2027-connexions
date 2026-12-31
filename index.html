@@ -675,6 +675,75 @@
     import { getFirestore, collection, addDoc, onSnapshot, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
+    // 1. CONFIGURATION & FIREBASE SETUP
+    // =========================================================================
+    const HOST_PIN = "2027";
+    const LOCAL_STORAGE_KEY = "nye_2027_connexions_lb";
+
+    const GITHUB_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD4w3_O5KrBYMgpHNCK6DnItxP43YMaeKo",
+      authDomain: "nye-connexions.firebaseapp.com",
+      projectId: "nye-connexions",
+      storageBucket: "nye-connexions.firebasestorage.app",
+      messagingSenderId: "251478395223",
+      appId: "1:251478395223:web:19e9cd07fe8c2ab3d15612"
+    };
+
+    // =========================================================================
+    // 2A. 4-SEGMENT PROGRESSION CONFIG
+    // =========================================================================
+    const SEGMENTS = {
+      1: {
+        name: "Segment 1: Warm-Up",
+        difficulty: "Easy",
+        mode: "mcq",
+        timerSec: 25,
+        basePoints: 100,
+        icon: "🔥",
+        completeTitle: "Warm-Up Crushed!",
+        badgeClass: "border-emerald-400/40 bg-emerald-500/15 text-emerald-300 seg-glow-1",
+        previewColor: "text-emerald-300",
+        desc: "4-choice warm-up round."
+      },
+      2: {
+        name: "Segment 2: Clever Connections",
+        difficulty: "Medium",
+        mode: "type",
+        timerSec: 35,
+        basePoints: 150,
+        icon: "⚡",
+        completeTitle: "Clever Connections Cleared!",
+        badgeClass: "border-cyan-400/40 bg-cyan-500/15 text-cyan-300 seg-glow-2",
+        previewColor: "text-cyan-300",
+        desc: "Type-to-Solve mode unlocks! 150 base pts • 35s timer • Wordplay Hint & 4-Choice lifelines available."
+      },
+      3: {
+        name: "Segment 3: Cryptic Connexions",
+        difficulty: "Hard",
+        mode: "type",
+        timerSec: 40,
+        basePoints: 200,
+        icon: "🧠",
+        completeTitle: "Cryptic Round Mastered!",
+        badgeClass: "border-purple-400/40 bg-purple-500/15 text-purple-300 seg-glow-3",
+        previewColor: "text-purple-300",
+        desc: "Tanglish & English phonetic wordplay! 200 base pts • 40s timer • Sound the pictures out loud."
+      },
+      4: {
+        name: "Segment 4: The Boss Round",
+        difficulty: "Expert",
+        mode: "type",
+        timerSec: 45,
+        basePoints: 300,
+        icon: "👑",
+        completeTitle: "Boss Round Conquered!",
+        badgeClass: "border-amber-400/50 bg-amber-500/20 text-amber-300 seg-glow-4",
+        previewColor: "text-amber-300",
+        desc: "Multi-layered Chennai & GenZ puzzles! 300 base pts • 45s timer • Big points on the line."
+      }
+    };
+
+    // =========================================================================
     // 2B. AUTHENTIC CHENNAI / TAMIL / GENZ INLINE SVG ART LIBRARY (120x120)
     // =========================================================================
     const SVG_ART = {
@@ -1781,23 +1850,7 @@
       }
 
       useFirebase = false;
-      setSyncStatus('Local Mode Active (// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyD4w3_O5KrBYMgpHNCK6DnItxP43YMaeKo",
-  authDomain: "nye-connexions.firebaseapp.com",
-  projectId: "nye-connexions",
-  storageBucket: "nye-connexions.firebasestorage.app",
-  messagingSenderId: "251478395223",
-  appId: "1:251478395223:web:19e9cd07fe8c2ab3d15612"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);)', false);
+      setSyncStatus('Local Mode Active (Firebase offline)', false);
       loadLocalLeaderboard();
     }
 
@@ -2029,6 +2082,7 @@ const app = initializeApp(firebaseConfig);)', false);
       // Reset Hint & Feedback
       document.getElementById('hint-box').classList.add('hidden');
       document.getElementById('hint-text').textContent = q.hint;
+      document.getElementById('feedback-banner').classList.add('hidden');
       // Render Visual Clue Cards (Custom Authentic SVG Art with optional imageUrl override)
       const cluesContainer = document.getElementById('clues-container');
       cluesContainer.innerHTML = '';
