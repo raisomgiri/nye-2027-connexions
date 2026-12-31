@@ -1781,7 +1781,23 @@
       }
 
       useFirebase = false;
-      setSyncStatus('Local Mode Active (Paste GITHUB_FIREBASE_CONFIG for multi-device sync)', false);
+      setSyncStatus('Local Mode Active (// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyD4w3_O5KrBYMgpHNCK6DnItxP43YMaeKo",
+  authDomain: "nye-connexions.firebaseapp.com",
+  projectId: "nye-connexions",
+  storageBucket: "nye-connexions.firebasestorage.app",
+  messagingSenderId: "251478395223",
+  appId: "1:251478395223:web:19e9cd07fe8c2ab3d15612"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);)', false);
       loadLocalLeaderboard();
     }
 
